@@ -52,3 +52,49 @@
 .shop-packs { padding-top:6rem; }
 .shop-packs h1 { margin:1rem 0; font:400 clamp(2rem,5vw,4rem) var(--serif); }
 .pack-photo { display:block; width:100%; height:auto; margin-bottom:1.25rem; }
+
+.account-link, .hub-menu-toggle {
+  display: inline-grid; place-items: center; flex: none; min-height: 2.75rem;
+  border: 1px solid var(--line-strong); background: var(--bg-panel); color: var(--ink);
+}
+.account-link { width: 2.75rem; }
+.account-link:hover, .account-link:focus-visible, .account-link[aria-current] { color: var(--gold); border-color: var(--gold); }
+.hub-menu-toggle { display: none; }
+@media (max-width: 900px), (hover: none) {
+  .hub-menu-toggle { display: inline-grid; padding: .45rem; color: var(--gold); font: 500 .8rem var(--sans); }
+  #pageHub #hubMenu { display: none; }
+  #pageHub #hubMenu.hub-open {
+    display: flex; position: absolute; bottom: 100%; right: 0; flex-direction: column;
+    align-items: stretch; gap: 0; width: max-content; max-height: 62vh; overflow: auto;
+    background: var(--bg-panel); padding: .65rem 1rem; border: 1px solid var(--line-strong);
+  }
+  #hubMenu.hub-open .hub-link { padding: .4rem 0; }
+  #hubMenu.hub-open .hub-text { max-width: none; opacity: 1; }
+  #pageHub:has(#hubMenu) { overflow: visible; }
+}
+@media (min-width: 761px) and (max-width: 960px) {
+  .header-inner:has(.account-link) .site-nav { width: auto; flex: 1 1 60%; flex-wrap: wrap; }
+}
+.account-main { max-width: 34rem; margin: 0 auto; padding: clamp(8rem,18vh,13rem) var(--gutter) 8rem; }
+.account-card { padding: clamp(1.4rem,4vw,3rem); border: 1px solid var(--line); background: var(--bg-panel); }
+.account-card h1, .related-products h2 { font: 400 clamp(2rem,4vw,3rem)/1.15 var(--serif); margin-bottom: 1.5rem; }
+.account-card form, .account-card label { display: grid; gap: .5rem; }
+.account-card form { gap: 1rem; }
+.account-card input { width: 100%; padding: .8rem; border: 1px solid var(--line-strong); color: var(--ink); background: var(--bg); font: inherit; }
+.account-card small, .related-card p { color: var(--ink-soft); }
+.account-switch { color: var(--gold); text-decoration: underline; text-underline-offset: .2em; }
+#accountEmail { overflow-wrap: anywhere; margin-bottom: 1rem; }
+#authStatus:not(:empty) { margin-top: 1rem; }
+.related-products { margin: 3rem 0 0; border-top: 1px solid var(--line); padding: 2rem 0; }
+.related-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(.55rem,2vw,1.5rem); }
+.related-card { display: block; min-width: 0; color: var(--ink); }
+.related-card img { display: block; aspect-ratio: 4 / 5; object-fit: cover; width: 100%; background: var(--bg-panel); margin-bottom: .6rem; }
+.related-card small { color: var(--gold); }
+.related-card h3 { margin: .25rem 0; font: 400 clamp(1rem,2vw,1.6rem)/1.15 var(--serif); }
+.related-card:hover h3, .related-card:focus-visible h3 { text-decoration: underline; }
+.related-card p { font-size: .85rem; }
+.shop-pack[id] { scroll-margin-top: 8rem; }
+.shop-pack[aria-current="location"] { border-color: var(--gold); }
+@media (min-width: 901px) and (hover: hover) {
+  #hubMenu:hover .hub-text, #hubMenu:focus-within .hub-text { max-width: 10rem; opacity: 1; }
+}

@@ -47,6 +47,7 @@ const ordersLimiter = rateLimit({
   legacyHeaders: false
 });
 
+app.use("/api/account", require("./routes/account"));
 app.use("/api/orders", ordersLimiter);
 app.use("/api", ordersRouter);
 app.use("/webpay", webpayRouter);

@@ -303,3 +303,13 @@ El pedido y su descuento de inventario se guardan en una sola transacción. Las 
 Define `ADMIN_USERNAME` y `ADMIN_PASSWORD` en el archivo local `.env`, guarda los cambios y reinicia la tienda. Abre http://127.0.0.1:3001/admin-stock en el computador que ejecuta Node. El panel consulta SQLite cada 15 segundos mientras está abierto. Marca como agotado un perfume cuando ya no alcanza para su decant más pequeño. Puedes ajustar el umbral de stock bajo con `LOW_STOCK_THRESHOLD_ML` (20 por defecto).
 
 Tailscale Funnel debe apuntar solo al puerto de la tienda (3000 por defecto). El puerto 3001 es exclusivo del panel local. Sin credenciales, la tienda arranca con el panel desactivado.
+
+## Cuentas de clientes
+
+El botón de persona junto a Contacto abre `/cuenta.html`. El cliente puede crear
+una cuenta con correo y contraseña, iniciar sesión y cerrarla. El servidor crea
+la base de usuarios al usarla, junto al archivo de pedidos: si usas el valor por
+defecto, queda en `data/uperfumes.sqlite.users.sqlite`. Para trasladar las
+cuentas, incluye este archivo en el respaldo con la aplicación detenida. Se
+guardan hashes de contraseñas con sal individual y sesiones de siete días.
+Para la URL de Tailscale, usa el origen HTTPS de la tienda en `PUBLIC_BASE_URL`.

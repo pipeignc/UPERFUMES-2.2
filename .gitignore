@@ -2,3 +2,5 @@
 *.inventory.sqlite-journal
 
 .env
+
+*.users.sqlite*

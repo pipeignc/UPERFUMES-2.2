@@ -5,6 +5,44 @@
   const { shopText: t, localize, pf } = window.UPerfumes;
   const translated = (tag, render, className) => localize(node(tag, '', className), render);
   const normalize = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\bjpg\b/g,'jean paul gaultier');
+  function similarity(source, other) {
+    const familyTerms = p => normalize(p.i18n.es.family).split(/\s+/);
+    const shared = (a, b) => a.filter(value => b.includes(value)).length;
+    return (source.family === other.family ? 100 : 0)
+      + 25 * shared(familyTerms(source), familyTerms(other))
+      + 6 * shared(source.profiles, other.profiles)
+      + 3 * shared(source.climates, other.climates)
+      + shared(source.occasions, other.occasions);
+  }
+
+  function renderRelated(product, data) {
+    const candidates = Object.values(data.products)
+      .filter(other => other.id !== product.id)
+      .map(other => ({ product: other, score: similarity(product, other) }))
+      .sort((a, b) => Number(b.product.available) - Number(a.product.available)
+        || b.score - a.score || a.product.id.localeCompare(b.product.id));
+    const selection = candidates.slice(0, 2).map(match => match.product);
+    const pack = data.packs.find(item => item.id === product.relatedPack);
+    if (pack) selection.push(pack);
+
+    const grid = document.getElementById('relatedGrid');
+    for (const item of selection) {
+      const isPack = item === pack;
+      const card = node('a', '', 'related-card');
+      card.href = isPack ? '/packs.html#' + item.id : '/producto.html?id=' + encodeURIComponent(item.id);
+      const photo = document.createElement('img');
+      photo.alt = '';
+      photo.loading = 'lazy';
+      photo.src = '/images/' + item.id + (isPack ? '.png' : '.jpg');
+      const name = isPack ? translated('h3', () => t(item.id)) : node('h3', item.name);
+      card.append(photo, node('small', item.house), name,
+        translated('p', () => isPack ? t('relatedPack') : pf(item).family));
+      if (!item.available) card.append(translated('small', () => t('sold')));
+      grid.append(card);
+    }
+    document.getElementById('relatedProducts').hidden = !selection.length;
+  }
+
   async function init() {
     let data;
     try { const response=await fetch('/api/catalog'); if(!response.ok) throw Error(); data=await response.json(); }
@@ -60,7 +98,7 @@
       cards.removeAttribute('data-i18n');
       cards.replaceChildren();
       (data.packs||[]).forEach(pack=>{
-        const card=node('article','','shop-pack'); card.append(translated('h3', () => t(pack.id) || pack.name));
+        const card=node('article','','shop-pack'); card.id = pack.id; card.append(translated('h3', () => t(pack.id) || pack.name));
         const photo = document.createElement('img');
         photo.className = 'pack-photo';
         photo.src = '/images/' + pack.id + '.png';
@@ -74,10 +112,22 @@
         const button=translated('button', () => t(pack.available ? 'addPack' : 'soldPack'),'cart-btn cart-btn--primary');button.type='button';button.disabled=!pack.available;
         button.addEventListener('click',()=>{ if(window.UPCart.add(pack.id,3,1))window.UPCart.open(); });card.append(button);cards.append(card);
       });
+      function focusLinkedPack() {
+        cards.querySelector('[aria-current]')?.removeAttribute('aria-current');
+        const target = document.getElementById(location.hash.slice(1));
+        if (!target || !cards.contains(target)) return;
+        target.setAttribute('aria-current', 'location');
+        target.tabIndex = -1;
+        target.focus({ preventScroll: true });
+        target.scrollIntoView({ block: 'start' });
+      }
+      focusLinkedPack();
+      window.addEventListener('hashchange', focusLinkedPack);
     }
     const productId=new URLSearchParams(location.search).get('id');
     const p=data.products[productId];
     if(p && document.getElementById('productInfo')) {
+      renderRelated(p, data);
       const details=node('section','','shop-details');
       details.append(
         translated('h2', () => t('suit')),

@@ -134,7 +134,9 @@
   var statNumbers = document.querySelectorAll(".stat-number");
 
   function animateCount(el) {
-    var target = parseInt(el.getAttribute("data-count"), 10) || 0;
+    var target = el.dataset.count === "catalog"
+      ? document.querySelectorAll("#perfumeGrid .perfume-card[data-perfume]").length
+      : Number(el.dataset.count);
 
     if (prefersReducedMotion) {
       el.textContent = target;
@@ -500,6 +502,22 @@
       "shop.unlimited": "Sin límite",
       "shop.stock": "Solo disponibles",
       "shop.clear": "Limpiar búsqueda y filtros",
+      "account.title": "Mi cuenta",
+      "account.login": "Iniciar sesión",
+      "account.register": "Crear cuenta",
+      "account.email": "Correo electrónico",
+      "account.password": "Contraseña",
+      "account.passwordHint": "Usa entre 8 y 128 caracteres.",
+      "account.new": "Crear una cuenta",
+      "account.existing": "Ya tengo una cuenta",
+      "account.logout": "Cerrar sesión",
+      "account.invalid": "Revisa el correo y la contraseña (8 a 128 caracteres).",
+      "account.credentials": "El correo o la contraseña son incorrectos.",
+      "account.unavailable": "No se pudo crear la cuenta con ese correo. Si ya tienes cuenta, inicia sesión.",
+      "account.limited": "Demasiados intentos. Vuelve a intentarlo en 15 minutos.",
+      "account.error": "No se pudo conectar. Inténtalo de nuevo.",
+      "shop.related": "Podría interesarte",
+      "shop.relatedPack": "Pack · 3 × 3 ml",
       "shop.packs": "Packs",
       "shop.packsTitle": "Packs de descubrimiento",
       "shop.packsIntro": "Tres muestras de 3 ml por pack. Elige los aromas que quieres probar.",
@@ -753,6 +771,22 @@
       "shop.unlimited": "No limit",
       "shop.stock": "In stock only",
       "shop.clear": "Clear search and filters",
+      "account.title": "My account",
+      "account.login": "Sign in",
+      "account.register": "Create account",
+      "account.email": "Email address",
+      "account.password": "Password",
+      "account.passwordHint": "Use 8 to 128 characters.",
+      "account.new": "Create an account",
+      "account.existing": "I already have an account",
+      "account.logout": "Sign out",
+      "account.invalid": "Check your email and password (8 to 128 characters).",
+      "account.credentials": "Incorrect email or password.",
+      "account.unavailable": "Unable to register this email. If you already have an account, sign in.",
+      "account.limited": "Too many attempts. Try again in 15 minutes.",
+      "account.error": "Could not connect. Please try again.",
+      "shop.related": "You might also like",
+      "shop.relatedPack": "Set · 3 × 3 ml",
       "shop.packs": "Sets",
       "shop.packsTitle": "Discovery sets",
       "shop.packsIntro": "Three 3 ml samples per set. Choose the scents you want to try.",
@@ -1006,6 +1040,22 @@
       "shop.unlimited": "Sem limite",
       "shop.stock": "Apenas disponíveis",
       "shop.clear": "Limpar pesquisa e filtros",
+      "account.title": "A minha conta",
+      "account.login": "Iniciar sessão",
+      "account.register": "Criar conta",
+      "account.email": "Endereço de e-mail",
+      "account.password": "Palavra-passe",
+      "account.passwordHint": "Usa entre 8 e 128 caracteres.",
+      "account.new": "Criar uma conta",
+      "account.existing": "Já tenho uma conta",
+      "account.logout": "Terminar sessão",
+      "account.invalid": "Verifica o e-mail e a palavra-passe (8 a 128 caracteres).",
+      "account.credentials": "E-mail ou palavra-passe incorretos.",
+      "account.unavailable": "Não foi possível registar este e-mail. Se já tens conta, inicia sessão.",
+      "account.limited": "Demasiadas tentativas. Tenta novamente em 15 minutos.",
+      "account.error": "Não foi possível ligar. Tenta novamente.",
+      "shop.related": "Também podes gostar",
+      "shop.relatedPack": "Pack · 3 × 3 ml",
       "shop.packs": "Packs",
       "shop.packsTitle": "Packs de descoberta",
       "shop.packsIntro": "Três amostras de 3 ml por pack. Escolhe os aromas que queres experimentar.",
@@ -1593,6 +1643,22 @@
   /* ---------------------------------------------------------------------
      10. HUB — resaltar la sección activa mientras se hace scroll
      --------------------------------------------------------------------- */
+  const menuToggle = document.querySelector(".hub-menu-toggle");
+  if (menuToggle) {
+    const menu = document.getElementById(menuToggle.getAttribute("aria-controls"));
+    function toggleHub(open) {
+      menuToggle.setAttribute("aria-expanded", String(open));
+      menu.classList.toggle("hub-open", open);
+    }
+    menuToggle.addEventListener("click", () => toggleHub(menuToggle.getAttribute("aria-expanded") !== "true"));
+    menu.addEventListener("click", () => toggleHub(false));
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && menu.classList.contains("hub-open")) {
+        toggleHub(false);
+        menuToggle.focus();
+      }
+    });
+  }
   var hubLinks = document.querySelectorAll(".hub-link");
   if (hubLinks.length && "IntersectionObserver" in window) {
     var hubMap = {};

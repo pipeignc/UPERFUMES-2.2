@@ -1,5 +1,6 @@
 {
   "dior-sauvage-edt": {
+    "relatedPack": "pack-frescos",
     "family": "aromatico",
     "occasions": [
       "diario",
@@ -41,6 +42,7 @@
     }
   },
   "invictus-victory-elixir": {
+    "relatedPack": "pack-dulces",
     "family": "amaderado",
     "occasions": [
       "noche",
@@ -82,6 +84,7 @@
     }
   },
   "dior-homme-intense": {
+    "relatedPack": "pack-dulces",
     "family": "floral",
     "occasions": [
       "noche",
@@ -122,6 +125,7 @@
     }
   },
   "valentino-born-in-roma-extradose": {
+    "relatedPack": "pack-dulces",
     "family": "amaderado",
     "occasions": [
       "noche",
@@ -162,6 +166,7 @@
     }
   },
   "jpg-le-male-elixir": {
+    "relatedPack": "pack-dulces",
     "family": "oriental",
     "occasions": [
       "noche",
@@ -201,6 +206,7 @@
     }
   },
   "jpg-le-beau-le-parfum": {
+    "relatedPack": "pack-frescos",
     "family": "gourmand",
     "occasions": [
       "diario",
@@ -241,6 +247,7 @@
     }
   },
   "jpg-le-male-le-parfum": {
+    "relatedPack": "pack-dulces",
     "family": "oriental",
     "occasions": [
       "noche",
@@ -282,6 +289,7 @@
     }
   },
   "mancera-cedrat-boise": {
+    "relatedPack": "pack-frescos",
     "family": "citrico",
     "occasions": [
       "diario",
@@ -323,6 +331,7 @@
     }
   },
   "mykonos-inferno": {
+    "relatedPack": "pack-frescos",
     "family": "citrico",
     "occasions": [
       "diario",
@@ -364,6 +373,7 @@
     }
   },
   "mykonos-inception": {
+    "relatedPack": "pack-frescos",
     "family": "floral",
     "occasions": [
       "diario",
@@ -403,6 +413,7 @@
     }
   },
   "azzaro-most-wanted-intense": {
+    "relatedPack": "pack-dulces",
     "family": "gourmand",
     "occasions": [
       "diario",
@@ -444,6 +455,7 @@
     }
   },
   "french-avenue-liquid-brun": {
+    "relatedPack": "pack-dulces",
     "family": "oriental",
     "occasions": [
       "noche",

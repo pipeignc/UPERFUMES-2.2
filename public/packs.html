@@ -20,7 +20,7 @@
       <label class="search-box"><span class="search-icon" aria-hidden="true"></span><input type="search" name="query" placeholder="Buscar" data-i18n-placeholder="shop.search" aria-label="Buscar perfume o marca" data-i18n-aria="shop.searchAria"></label>
     </form>
 
-    <nav class="site-nav" id="siteNav"><a href="/packs.html" aria-current="page" data-i18n="shop.packs">Packs</a><a href="/asesor.html#recommend" data-i18n="advisor.recommend">Recomendador IA</a>
+    <nav class="site-nav" id="siteNav"><a href="/asesor.html#recommend" data-i18n="advisor.recommend">Recomendador IA</a>
 <a href="/asesor.html#chat" data-i18n="advisor.chat">Chat</a>
 <a href="/asesor.html#compare" data-i18n="advisor.compare">Comparador</a>
       <a href="/index.html#recomendador" data-i18n="nav.recomendador">Recomendador</a>
@@ -30,6 +30,9 @@
       <a href="/index.html#contacto" data-i18n="nav.contacto">Contacto</a>
     </nav>
 
+    <a class="account-link" href="/cuenta.html" aria-label="Mi cuenta" data-i18n-aria="account.title">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c0-4 3.4-6.5 7.5-6.5s7.5 2.5 7.5 6.5" stroke-linecap="round"/></svg>
+    </a>
     <button class="nav-toggle" id="navToggle" aria-label="Abrir menú" data-i18n-aria="navToggleOpen" aria-expanded="false" aria-controls="siteNav">
       <span></span><span></span><span></span>
     </button>
@@ -42,7 +45,9 @@
   <div id="packList" class="shop-pack-grid" aria-live="polite" data-i18n="shop.loadingPacks">Cargando packs…</div>
 </main>
 <aside class="page-hub" id="pageHub" aria-label="Navegación rápida y modo de color" data-i18n-aria="hub.ariaLabel">
-  <nav class="hub-nav" aria-label="Ir a sección" data-i18n-aria="hub.navAriaLabel">
+  <button type="button" class="hub-menu-toggle" aria-expanded="false" aria-controls="hubMenu">HUB</button>
+  <nav class="hub-nav" id="hubMenu" aria-label="Ir a sección" data-i18n-aria="hub.navAriaLabel">
+    <a href="/packs.html" class="hub-link"><span class="hub-dot" aria-hidden="true"></span><span class="hub-text" data-i18n="shop.packs">Packs</span></a>
     <a href="/index.html#inicio" class="hub-link" data-section="inicio">
       <span class="hub-dot" aria-hidden="true"></span><span class="hub-text" data-i18n="nav.inicio">Inicio</span>
     </a>
