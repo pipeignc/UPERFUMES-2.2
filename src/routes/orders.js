@@ -6,6 +6,7 @@ const webpayService = require("../services/webpay");
 const { generateBuyOrder, generateSessionId } = require("../utils/ids");
 
 const router = express.Router();
+const { readSession } = require("../services/session");
 const shop = require('../services/shop');
 const { CATALOG } = require('../data/catalog');
 
@@ -39,6 +40,10 @@ router.post('/quote', (req, res) => {
 router.post("/orders", createOrderRules, handleValidation, async (req, res, next) => {
   try {
     const { items, customerName, customerEmail, deliveryAddress, notes, paymentMethod } = req.body;
+    const accountKey = readSession(req)?.accountKey || null;
+    if (req.body.checkoutAccount !== undefined && req.body.checkoutAccount !== accountKey) {
+      return res.status(409).json({ ok: false, errors: ["Tu sesión cambió. Recarga la página y revisa los datos de entrega."] });
+    }
     const amounts = new Map();
     let quotation;
     try { quotation = shop.quote(items, req.body.region, getProduct, amounts); }
@@ -89,6 +94,7 @@ router.post("/orders", createOrderRules, handleValidation, async (req, res, next
       {
         buyOrder,
         sessionId,
+        accountKey,
         amount,
         shippingAmount: quotation.shipping,
         shippingRegion: quotation.region,
@@ -150,7 +156,8 @@ router.post("/orders", createOrderRules, handleValidation, async (req, res, next
 
 router.get("/orders/:buyOrder", (req, res) => {
   const order = ordersService.getByBuyOrder(req.params.buyOrder);
-  if (!order) {
+  res.set("Cache-Control", "no-store");
+  if (!order || (order.account_key && order.account_key !== readSession(req)?.accountKey)) {
     return res.status(404).json({ ok: false, errors: ["Pedido no encontrado."] });
   }
   return res.json({ ok: true, order: ordersService.toPublicJSON(order) });

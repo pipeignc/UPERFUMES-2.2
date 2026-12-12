@@ -83,8 +83,24 @@
     }
     region.addEventListener('change',refreshQuote);
     if(window.UPCart) window.UPCart.onChange(refreshQuote);
-    fetch('/api/shipping').then(r=>{if(!r.ok)throw Error();return r.json();}).then(data=>{
+    let checkoutAccount = null;
+    async function loadJSON(url) {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error();
+      return response.json();
+    }
+    Promise.all([loadJSON('/api/shipping'), loadJSON('/api/account/checkout')]).then(([data, account]) => {
+      checkoutAccount = account.accountKey;
       Object.entries(data.regions).forEach(([name,fee])=>{var option=document.createElement('option');option.value=name;option.textContent=name+' · '+formatCLP(fee);region.append(option);});
+      const details = account.details;
+      if (!details) return;
+      document.getElementById('fName').value ||= details.fullName;
+      document.getElementById('fEmail').value ||= details.email;
+      if (!document.getElementById('fAddress').value && !region.value && details.address) {
+        document.getElementById('fAddress').value = [details.address, details.commune].filter(Boolean).join(', ');
+        region.value = details.region;
+        refreshQuote();
+      }
     }).catch(()=>{showTotal('shippingError');});
 
     function selectedMethod() {
@@ -185,6 +201,7 @@
       setBusy(true);
 
       var payload = {
+        checkoutAccount,
         items: items,
         region: region.value,
         quotedTotal: quotation.total,

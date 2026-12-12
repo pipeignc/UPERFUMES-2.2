@@ -21,6 +21,19 @@ function usersDb() {
       user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
       expires_at INTEGER NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS profiles (
+      user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+      account_key TEXT UNIQUE NOT NULL DEFAULT (lower(hex(randomblob(16)))),
+      full_name TEXT NOT NULL DEFAULT '',
+      rut TEXT NOT NULL DEFAULT '',
+      phone TEXT NOT NULL DEFAULT '',
+      address TEXT NOT NULL DEFAULT '',
+      commune TEXT NOT NULL DEFAULT '',
+      region TEXT NOT NULL DEFAULT '',
+      photo TEXT NOT NULL DEFAULT '',
+      autofill INTEGER NOT NULL DEFAULT 0
+    );
+    INSERT OR IGNORE INTO profiles(user_id) SELECT id FROM users;
     CREATE INDEX IF NOT EXISTS sessions_expiry ON sessions(expires_at);
   `);
   connection = db;

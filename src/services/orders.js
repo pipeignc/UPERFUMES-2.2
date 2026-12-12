@@ -3,11 +3,11 @@ const db = require("../db");
 
 const insertOrderStmt = db.prepare(`
   INSERT INTO orders (
-    buy_order, session_id, amount,
+    buy_order, session_id, amount, account_key,
     customer_name, customer_email, delivery_address, notes,
     payment_method, status, shipping_amount, shipping_region
   ) VALUES (
-    @buyOrder, @sessionId, @amount,
+    @buyOrder, @sessionId, @amount, @accountKey,
     @customerName, @customerEmail, @deliveryAddress, @notes,
     @paymentMethod, @status, @shippingAmount, @shippingRegion
   )
@@ -44,7 +44,7 @@ const setStatusStmt = db.prepare(`
 
 /** El pedido y todos sus ítems se guardan juntos o no se guarda nada. */
 const createOrderTx = db.transaction((order, items, amounts) => {
-  const info = insertOrderStmt.run({shippingAmount:0, shippingRegion:'', ...order});
+  const info = insertOrderStmt.run({shippingAmount:0, shippingRegion:'', accountKey:null, ...order});
   inventory.reserve(order.buyOrder, amounts);
   const orderId = Number(info.lastInsertRowid);
   for (const item of items) {
@@ -127,7 +127,17 @@ function toPublicJSON(order) {
   };
 }
 
+function listForAccount(accountKey) {
+  const rows = db.prepare(`
+    SELECT id, buy_order, amount, shipping_amount, shipping_region, delivery_address,
+           payment_method, status, created_at
+    FROM orders WHERE account_key = ? ORDER BY id DESC
+  `).all(accountKey);
+  return rows.map(row => toPublicJSON(withItems(row)));
+}
+
 module.exports = {
+  listForAccount,
   createOrder,
   getByBuyOrder,
   getByWebpayToken,

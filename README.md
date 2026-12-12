@@ -225,8 +225,7 @@ Esto no es un sitio estático: necesita un proceso de Node corriendo
   podría agregar con un servicio como Resend o un SMTP propio; no se incluyó
   porque requiere credenciales reales.
 - El carrito vive en el navegador de cada persona: si cambia de dispositivo
-  no lo lleva consigo. Si más adelante quieres cuentas de usuario, este es el
-  punto a evolucionar.
+  no lo lleva consigo, incluso cuando inicia sesión.
 
 
 ## Asesor integrado: recomendador ML, chat y comparador
@@ -306,10 +305,24 @@ Tailscale Funnel debe apuntar solo al puerto de la tienda (3000 por defecto). El
 
 ## Cuentas de clientes
 
-El botón de persona junto a Contacto abre `/cuenta.html`. El cliente puede crear
-una cuenta con correo y contraseña, iniciar sesión y cerrarla. El servidor crea
-la base de usuarios al usarla, junto al archivo de pedidos: si usas el valor por
-defecto, queda en `data/uperfumes.sqlite.users.sqlite`. Para trasladar las
-cuentas, incluye este archivo en el respaldo con la aplicación detenida. Se
-guardan hashes de contraseñas con sal individual y sesiones de siete días.
+El botón de persona junto a Contacto abre `/cuenta.html`. Para registrarse se
+piden correo, contraseña, nombre completo, RUT chileno con dígito verificador,
+dirección, comuna y región. El teléfono es opcional. En Perfil se puede añadir
+una foto desde el dispositivo. Se guarda una miniatura JPEG de 256 × 256 px.
+
+En Privacidad se puede activar el autocompletado del nombre, correo y dirección
+al comprar, cambiar la contraseña y cerrar las demás sesiones. La compra como
+invitado sigue disponible. Mis pedidos muestra las compras realizadas con sesión
+iniciada desde esta actualización. La vinculación se hace con una clave de cuenta
+generada por el servidor. Las compras anteriores y las de invitados permanecen
+separadas incluso cuando coinciden los correos.
+
+Al actualizar, los usuarios existentes conservan su contraseña, deben iniciar
+sesión nuevamente y pueden completar su perfil y su dirección. Los cambios se
+aplican automáticamente al abrir las bases SQLite. Para trasladar la tienda,
+con la aplicación detenida respalda en conjunto la base de pedidos y los
+archivos con sufijos `.users.sqlite` e `.inventory.sqlite`. Por defecto la base de
+usuarios es `data/uperfumes.sqlite.users.sqlite`. Protege los archivos y sus
+copias de seguridad porque contienen datos personales. Las contraseñas se
+guardan con scrypt y una sal individual. Las sesiones duran siete días.
 Para la URL de Tailscale, usa el origen HTTPS de la tienda en `PUBLIC_BASE_URL`.

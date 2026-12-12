@@ -99,4 +99,7 @@ const orderColumns = db.prepare('PRAGMA table_info(orders)').all().map(c => c.na
 if (!orderColumns.includes('shipping_amount')) db.exec('ALTER TABLE orders ADD COLUMN shipping_amount INTEGER NOT NULL DEFAULT 0');
 if (!orderColumns.includes('shipping_region')) db.exec("ALTER TABLE orders ADD COLUMN shipping_region TEXT NOT NULL DEFAULT ''");
 
+if (!orderColumns.includes('account_key')) db.exec('ALTER TABLE orders ADD COLUMN account_key TEXT');
+db.exec('CREATE INDEX IF NOT EXISTS orders_by_account ON orders(account_key, id)');
+
 module.exports = db;
