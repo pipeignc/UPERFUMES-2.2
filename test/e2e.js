@@ -89,6 +89,11 @@ function submit(dom) { $(dom, "#orderForm").dispatchEvent(new dom.window.Event("
   console.log("\n[1] index.html: catálogo, panel de compra y carrito lateral");
   let dom = await loadPage("/index.html");
   ok(dom.errors.length === 0, "carga sin errores de script" + (dom.errors.length ? " -> " + dom.errors.join(" | ") : ""));
+  ok(dom.window.document.documentElement.dataset.theme === "light", "el catálogo abre en modo claro sin preferencias guardadas");
+  click(dom, ".hub-menu-toggle");
+  ok($(dom, "#hubMenu").classList.contains("hub-open"), "el HUB despliega los accesos");
+  dom.window.document.dispatchEvent(new dom.window.KeyboardEvent("keydown", { key: "Escape" }));
+  ok($(dom, ".hub-menu-toggle").getAttribute("aria-expanded") === "false", "Escape cierra el HUB");
   ok(!!$(dom, "#pageHub #cartToggle"), "el botón del carrito está dentro del HUB");
   ok(!!$(dom, "#cartDrawer"), "existe el panel lateral del carrito");
   ok($$(dom, ".perfume-card__imglink").length === 12, "12 fotos enlazan a su ficha");
@@ -136,7 +141,9 @@ function submit(dom) { $(dom, "#orderForm").dispatchEvent(new dom.window.Event("
   ok(!$(dom, "#cartDrawer").classList.contains("is-open"), "clic fuera lo cierra");
 
   // quitar
-  click(dom, "#cartToggle");
+  click(dom, '#siteHeader [data-cart-action="toggle"]');
+  ok($(dom, "#cartDrawer").classList.contains("is-open") && $(dom, "#headerBadge").textContent === "2",
+    "el carrito de la cabecera abre el mismo panel y refleja las cantidades");
   click(dom, '#cartDrawer [data-cart-action="remove"][data-id="mykonos-inception"]');
   ok(await waitFor(() => $$(dom, "#cartDrawerBody .cart-line").length === 1), "'Quitar' elimina la línea");
 
@@ -204,10 +211,14 @@ function submit(dom) { $(dom, "#orderForm").dispatchEvent(new dom.window.Event("
   // WEBPAY (simulado): Transbank no es alcanzable desde este sandbox, así que se simula su respuesta
   let createdArgs = null;
   webpay.createTransaction = async (args) => { createdArgs = args; return { token: "TOKEN_TEST_123", url: "https://webpay3gint.transbank.cl/webpayserver/initTransaction" }; };
-  await fillForm(dom); submit(dom);
+  await fillForm(dom);
+  ok(isShown(dom, $(dom, ".quote-breakdown")) &&
+    $$(dom, ".quote-breakdown strong").map(el => el.textContent).join(" ") === "$5.000 $45.970",
+    "el resumen muestra despacho y total cotizados por el servidor");
+  submit(dom);
   ok(await waitFor(() => dom.window.__submitted !== null), "Webpay: el navegador redirige a Transbank");
   ok(dom.window.__submitted && dom.window.__submitted.token === "TOKEN_TEST_123" && /transbank/.test(dom.window.__submitted.action), "se envía POST token_ws a la URL de Transbank");
-  ok(createdArgs && createdArgs.amount === 45970, "el servidor creó la transacción por $40.970 (calculado en el servidor)");
+  ok(createdArgs && createdArgs.amount === 45970, "el servidor creó la transacción por $45.970 con despacho");
   ok(dom.window.UPCart.count() === 3, "el carrito se conserva hasta que el pago vuelva aprobado");
   const orderRow = db.prepare("SELECT * FROM orders WHERE webpay_token = 'TOKEN_TEST_123'").get();
   ok(orderRow && orderRow.status === "pending_webpay" && orderRow.amount === 45970, "pedido guardado como pending_webpay, $40.970");

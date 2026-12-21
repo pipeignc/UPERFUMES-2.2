@@ -1,0 +1,460 @@
+/* Identidad compartida */
+:root {
+  --brass: #d1aa59;
+  --metal: linear-gradient(115deg, #c18a36, #f9de93 32%, #d6a74f 60%, #f1cf7a);
+  --store-width: min(1376px, 100% - 2 * var(--gutter));
+}
+body { font-weight: 400; }
+:where(input, button, select, textarea) { accent-color: var(--gold); }
+:where(.cart-btn, .order-submit, .finder-submit, .filter-chip, .qty) { border-radius: 5px; }
+.cart-btn--primary, .finder-submit, .order-submit {
+  background: var(--brass);
+  border-color: var(--brass);
+  color: #161008;
+  font-weight: 600;
+}
+.cart-btn--primary:hover, .order-submit:hover { background: #e0bb6e; }
+button:disabled, .order-submit:disabled { opacity: .55; cursor: not-allowed; }
+.site-header, .page-hub, .site-footer {
+  --ink: white;
+  --ink-soft: #eee;
+  --ink-dim: #ccc;
+  --gold: var(--brass);
+  --bg: #0b0b0b;
+  --bg-panel: #151515;
+  --line: #ffffff26;
+  --line-strong: #ffffff50;
+  color: white;
+  background: var(--bg);
+  color-scheme: dark;
+}
+.site-header {
+  position: sticky;
+  top: -30px;
+  z-index: 400;
+  border-bottom: 1px solid #cba05254;
+}
+#inicio, #recomendador, #coleccion, #comprar, #informacion, #contacto, .shop-pack[id] { scroll-margin-top: 146px; }
+#inicio { scroll-margin-top: 185px; }
+.benefits, .masthead, #siteNav { margin: auto; display: grid; align-items: center; }
+.benefits {
+  height: 30px;
+  padding-inline: max(0px, (100% - 1360px) / 2);
+  grid-template-columns: repeat(3, 1fr);
+  color: #160f04;
+  background: var(--brass);
+  font: 500 11px/1.2 var(--sans);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+}
+.benefits div { display: flex; align-items: center; justify-content: center; gap: .65rem; }
+.benefits div + div { border-left: 1px solid #2d190633; }
+.benefits svg { width: 16px; height: 16px; }
+.masthead { width: var(--store-width); grid-template-columns: 1fr auto 1fr; min-height: 94px; }
+.brand {
+  display: block;
+  width: clamp(185px, 17vw, 234px);
+  aspect-ratio: 3.6;
+  background: url(/images/hero-uperfumes.jpg) center 37.5% / 208% auto no-repeat;
+  mask-image: linear-gradient(90deg, transparent, black 6% 94%, transparent), linear-gradient(transparent, black 14% 86%, transparent);
+  mask-composite: intersect;
+  font-size: 0;
+}
+#headerSearch {
+  display: flex;
+  width: min(90%, 330px);
+  border-radius: 4px;
+  border: 1px solid #66502c;
+  padding-left: 1rem;
+}
+#headerSearch:focus-within { border-color: var(--brass); }
+#headerSearch input { background: transparent; outline: none; color: white; border: 0; min-width: 0; flex: 1; font: 400 .88rem var(--sans); }
+#headerSearch input::placeholder { color: #bbb; }
+#headerSearch button { padding: 11px 15px; }
+#headerSearch svg { width: 18px; height: 18px; }
+.mast-actions { justify-self: end; display: flex; gap: 1.5rem; }
+.mast-actions > * { display: grid; justify-items: center; gap: 4px; position: relative; padding: 0; min-width: 3.5rem; font-size: .79rem; }
+.mast-actions > *:hover, .mast-actions [aria-current], #headerSearch button:hover { color: var(--brass); }
+#headerBadge { right: 0; top: -7px; }
+#siteNav {
+  display: flex;
+  justify-content: center;
+  gap: clamp(1rem, 2vw, 2rem);
+  padding: 0 1rem .65rem;
+  font-size: .75rem;
+  font-weight: 600;
+  letter-spacing: .115em;
+  text-transform: uppercase;
+}
+#siteNav a { padding: .5rem 0; border-bottom: 2px solid transparent; }
+#siteNav a:is(:hover, [aria-current]) { color: var(--brass); border-color: currentColor; }
+
+/* Accesos flotantes */
+.page-hub {
+  position: fixed;
+  right: 1rem;
+  bottom: 1.25rem;
+  z-index: 500;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: .35rem;
+  padding: .35rem;
+  border: 1px solid #9d793e;
+  box-shadow: 0 4px 18px #0003;
+  border-radius: 30px;
+}
+.hub-menu-toggle { display: grid; justify-items: center; gap: .25rem; font-size: .63rem; letter-spacing: .1em; padding: .5rem; color: var(--brass); }
+.hub-menu-toggle[aria-expanded=true] { color: white; }
+.hub-divider { background: var(--line-strong); width: 24px; height: 1px; }
+.page-hub .hub-cart { background: transparent; border: 0; color: white; }
+.hub-cart__badge { background: var(--brass); color: #0b0b0b; }
+.hub-cart .hub-cart__badge { top: 0; right: -3px; }
+#hubMenu {
+  display: none;
+  position: absolute;
+  bottom: 0;
+  right: calc(100% + 10px);
+  width: min(272px, 100vw - 104px);
+  max-height: calc(100dvh - 3rem);
+  overflow: auto;
+  background: var(--bg);
+  box-shadow: 0 8px 32px #0003;
+  border-radius: 12px;
+  border: 1px solid #70572f;
+  padding: .65rem 1rem;
+}
+#hubMenu.hub-open { display: block; }
+.hub-tools, #langSwitch { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.hub-tools { padding-bottom: .5rem; }
+.hub-lang__btn { font-size: .8rem; height: 36px; padding: 0 .5rem; }
+.hub-lang__btn.is-active { color: var(--gold); text-decoration: underline; text-underline-offset: 4px; }
+.hub-link { display: block; border-top: 1px solid var(--line); padding: .57rem .4rem; font-size: .9rem; }
+.hub-link:hover, .hub-link.is-active, .hub-link[aria-current] { color: var(--gold); }
+
+/* Portada y perfiles */
+.hero {
+  background: #070604 url(/images/marmol.webp) center / 100% 100% no-repeat;
+  display: grid;
+  place-items: center;
+  min-height: clamp(340px, 27vw, 525px);
+  padding: 3rem 0;
+  text-align: center;
+}
+.hero h1 {
+  font: 400 clamp(4rem, 7.35vw, 9.4rem)/1.04 'Times New Roman', serif;
+  text-transform: uppercase;
+  letter-spacing: .025em;
+  color: #ebc275;
+  background: linear-gradient(168deg, #925520, #f4c979 30%, #ffe6ad 45%, #bc8030 61%, #f5d487 82%);
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.hero h1::first-letter { font-size: 1.23em; }
+.kicker {
+  margin: .85rem auto 2.25rem;
+  font-size: clamp(.7rem, 1vw, 1.1rem);
+  text-transform: uppercase;
+  letter-spacing: .39em;
+  color: #f8ebce;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.1rem;
+}
+.kicker::before, .kicker::after { content: ""; height: 1px; width: 3vw; background: var(--brass); }
+.hero-cta {
+  display: inline-flex;
+  padding: .7rem 1.5rem;
+  align-items: center;
+  gap: 1.5rem;
+  font-size: .79rem;
+  font-weight: 600;
+  letter-spacing: .1em;
+  border-radius: 4px;
+  text-transform: uppercase;
+  background: var(--metal);
+  color: #140d03;
+}
+.hero-cta:hover { filter: brightness(1.12); }
+.hero-cta span + span { font: 1.3rem Arial, sans-serif; }
+.profiles {
+  width: var(--store-width);
+  margin: 1.25rem auto 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+.profiles a {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #0d0b08 url(/images/marmol.webp) left center / auto 100%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  flex-direction: column;
+  padding-left: 7%;
+  aspect-ratio: 2.25;
+  color: white;
+}
+.profiles a::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg,#0007, #090704f0 31%, #09070400 75%);
+  z-index: -1;
+}
+.profiles img {
+  height: 100%;
+  width: 39%;
+  object-fit: cover;
+  position: absolute;
+  right: 0;
+  top: 0;
+  mask-image: linear-gradient(90deg,transparent,black 26%);
+  z-index: -2;
+  transition: transform .5s ease;
+}
+.profiles a:hover img { transform: scale(1.06); }
+.profiles span { font: 400 clamp(1.35rem, 2.25vw, 2.25rem)/1.15 Georgia,serif; }
+.profiles a::after { content: '⟶'; color: var(--brass); font: 1.7rem/1 Arial,sans-serif; margin-top: .65rem; }
+
+/* Catálogo */
+.collection { width: var(--store-width); margin: auto; padding-block: 3rem; }
+.collection h2 { text-align: center; margin-bottom: 1.75rem; }
+.catalog-tools, #toggleFilters { display: flex; align-items: center; gap: .65rem; }
+.catalog-tools { margin-bottom: 1rem; font-size: .9rem; }
+#toggleFilters { font-weight: 600; padding: .35rem 0; font-size: 1rem; }
+#toggleFilters::after { content: '+'; color: var(--gold); }
+#toggleFilters[aria-expanded=true]::after { content: '−'; }
+#resultsCount { margin-left: auto; color: var(--ink-soft); }
+.catalog-tools select, .catalog-query input, .shop-filters :is(select, input:not([type=checkbox])) {
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  border-radius: 5px;
+  font: inherit;
+  padding: .65rem;
+  width: 100%;
+  min-width: 0;
+}
+.catalog-tools select { width: auto; }
+.catalog-layout { display: grid; grid-template-columns: minmax(200px, 21%) minmax(0, 1fr); gap: 2rem; }
+#catalogSearch { font-size: .93rem; }
+#catalogFilters { grid-template-columns: 100%; margin: 1rem 0 0; }
+#brands { margin: 0; padding: .5rem 0 1rem; border: 0; border-bottom: 1px solid var(--line); min-width: 0; }
+#brands legend, .shop-filters label > span { font-weight: 500; }
+#brands label, .shop-filters label:has([type=checkbox]) { flex-direction: row; align-items: center; cursor: pointer; }
+.shop-filters input[type=checkbox] { margin: .26rem 0; width: 16px; height: 16px; }
+.shop-filters .cart-btn { padding-inline: .5rem; }
+.perfume-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.45rem 1rem; }
+.perfume-grid .perfume-card, .related-card {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0;
+  overflow: hidden;
+  position: relative;
+}
+.perfume-grid .perfume-card:hover, .related-card:hover { border-color: var(--gold-dim); }
+.perfume-grid .perfume-card__image { border: none; margin: 0; }
+.perfume-grid .perfume-card__body { display: flex; flex-direction: column; padding: .85rem; flex: 1; }
+.perfume-grid :is(.perfume-card__index,.perfume-card__family,.perfume-card__desc,.perfume-card__notes,.decants-label) { display: none; }
+.perfume-card__house, .related-card small { font-size: .71rem; text-transform: uppercase; letter-spacing: .1em; }
+.perfume-grid .perfume-card__name, .related-card h3 { font: 500 1.02rem/1.35 var(--sans); margin-bottom: .6rem; }
+.perfume-grid .badge { font-size: .68rem; padding: 0; border: 0; white-space: normal; }
+.shop-from { font-size: .79rem; color: var(--ink-soft); margin: auto 0 0; }
+.sold-badge { position: absolute; top: 10px; left: 10px; font-size: .75rem; background: #080808; color: var(--brass); padding: .25rem .6rem; border-radius: 4px; }
+.perfume-grid .perfume-card__decants { margin-top: .6rem; padding-top: .65rem; }
+.perfume-grid .decant-list { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); }
+.perfume-grid .decant-buy { display: grid; justify-content: center; text-align: center; padding: .3rem 0; gap: 0; margin: 0; font-size: .78rem; }
+.perfume-grid .decant-price { font-family: var(--sans); font-weight: 600; }
+
+/* Fichas y packs */
+.product-main, .checkout.order-main, .shop-packs {
+  max-width: 1210px;
+  margin: 0 auto;
+  padding: 1.5rem var(--gutter) 6rem;
+}
+.product-layout { margin-top: 1.5rem; align-items: start; }
+.product-media .perfume-card__image { max-width: 520px; border-radius: 6px; }
+.product-info > * + * { margin-top: .7rem; }
+.product-info .perfume-card__desc { margin-top: .75rem; }
+.product-info .perfume-card__notes { font-size: .88rem; margin-bottom: 1rem; }
+.product-title { font-size: clamp(1.75rem, 3.2vw, 2.5rem); }
+#productStock { font-size: .85rem; }
+.product-formats { min-width: 0; margin-top: 1rem; }
+.format-options { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); }
+.format-option { padding: .65rem .3rem; gap: .2rem; flex-direction: column; border-radius: 5px; }
+.format-option input { margin: 0; }
+.format-option__price { font: 500 .94rem var(--sans); }
+.format-option:has(:disabled) { opacity: .5; cursor: not-allowed; }
+.product-total { margin-top: .85rem; padding-top: .6rem; }
+.product-actions { flex-direction: column; gap: .55rem; }
+.product-actions .cart-btn { flex: auto; }
+.shop-details { padding-block: 2rem; columns: 2; column-gap: 3rem; border-bottom: 1px solid var(--line); }
+.shop-details figure { margin: 0; break-inside: avoid; }
+.shop-details p { margin: .45rem 0; }
+.related-products { margin: 0; border: 0; }
+.related-card { padding-bottom: 1rem; }
+.related-card > :not(img) { padding-inline: 1rem; display: block; }
+.related-card img[src$=".png"] { object-fit: contain; }
+.related-card strong { margin-top: .5rem; font-size: .92rem; }
+.shop-pack, .account-card, .advisor-main .rate-card { border-radius: 8px; }
+.shop-pack { padding: clamp(1rem,2.5vw,2rem); }
+.shop-pack .cart-btn { width: 100%; }
+.shop-pack a:hover { text-decoration: underline; }
+.pack-photo { border-radius: 4px; }
+
+/* Carrito y pago */
+.cart-drawer__head { background: #0b0b0b; }
+.cart-drawer__title, .cart-drawer__close, .cart-drawer__close:hover { color: white; }
+.cart-drawer__count { color: var(--brass); }
+.cart-drawer__title { font-size: 1.45rem; }
+.cart-line__thumb { border-radius: 5px; }
+.checkout h1 { margin-top: 1rem; }
+.checkout .order-intro { max-width: 48rem; margin-bottom: 1.5rem; }
+.checkout-grid { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: clamp(1rem, 4vw, 4rem); align-items: start; }
+.checkout-grid > * { min-width: 0; }
+.summary-panel {
+  grid-column: 2;
+  grid-row: 1;
+  background: var(--bg-panel);
+  border: 1px solid var(--line);
+  padding: clamp(1rem, 2.5vw, 2rem);
+  border-radius: 10px;
+  position: sticky;
+  top: 154px;
+  max-height: calc(100dvh - 180px);
+  overflow: auto;
+}
+.summary-panel .cart-lines { border: none; margin: 0; }
+.summary-panel .cart-line:first-child { padding-top: 0; }
+.cart-totals { padding: 1rem 0 0; align-items: center; }
+.cart-totals strong { font: 600 1.25rem var(--sans); color: var(--ink); }
+.checkout .order-form { gap: 1rem; }
+.order-form h2, #paymentLabel { font: 600 1.25rem/1.3 var(--sans); color: var(--ink); }
+.order-form h2:not(:first-child), #paymentLabel { margin-top: .5rem; }
+.order-field label, .region-label { font-size: .9rem; color: var(--ink-soft); margin-bottom: .3rem; }
+.order-field :is(input,textarea), #shippingRegion, .order-radio, .order-submit { border-radius: 9px; }
+.order-field textarea { display: block; min-height: 4rem; }
+.order-hint { margin-top: .3rem; font-size: .81rem; }
+.checkout .shipping-summary { background: transparent; padding: 0; border: 0; margin: 0; }
+.shipping-summary label { gap: 0; }
+#shippingRegion { width: 100%; background: var(--bg); }
+#shippingTotal { font-size: .92rem; font-weight: 500; background: var(--bg-panel); border-radius: 6px; padding: 1rem; }
+.order-radio:has(input:checked) { background: var(--gold-wash); }
+.order-radio__label { font-weight: 600; }
+.order-submit { width: 100%; margin: 0; }
+.order-result { max-width: 42rem; margin: auto; }
+
+@media (max-width: 1240px) {
+  .perfume-grid { grid-template-columns: repeat(3, minmax(0,1fr)); }
+}
+@media (max-width: 1070px) {
+  #siteNav { font-size: .67rem; letter-spacing: .06em; gap: .95rem; }
+  .summary-panel .cart-line { grid-template-columns: 64px minmax(0, 1fr); }
+  .summary-panel .cart-line__thumb { width: 64px; }
+  .summary-panel .cart-line__total { grid-column: 2; }
+}
+@media (max-width: 970px) {
+  .perfume-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .catalog-layout { gap: 1.2rem; }
+  .profiles a { aspect-ratio: 1.9; }
+  .mast-actions { gap: .75rem; }
+}
+@media (max-width: 900px) {
+  .site-header { top: -30px; }
+  .nav-toggle { display: flex; padding: 10px; }
+  .masthead { min-height: 0; grid-template-columns: 1fr auto 1fr; padding: .4rem 0 .75rem; gap: .35rem; }
+  #headerSearch { grid-area: 2 / 1 / 3 / -1; width: 100%; padding-left: .7rem; }
+  #headerSearch button { padding: 9px 13px; }
+  #headerSearch input { font-size: 1rem; }
+  .brand { width: clamp(140px, 36vw, 175px); }
+  .mast-actions { gap: .1rem; }
+  .mast-actions > * { padding: .5rem; min-width: 0; }
+  .mast-actions span { display: none; }
+  #headerBadge { right: -4px; top: -1px; }
+  #siteNav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    width: 100%;
+    padding: 1rem var(--gutter);
+    gap: .2rem;
+    max-height: calc(100dvh - 148px);
+    overflow-y: auto;
+    background: #0b0b0b;
+    font-size: .8rem;
+    box-shadow: 0 16px 25px #0002;
+  }
+  #siteNav.is-open { display: grid; justify-content: stretch; }
+  #siteNav a { padding-block: .65rem; }
+  .page-hub { right: 0; bottom: 1rem; border-radius: 12px 0 0 12px; padding: 0; gap: 0; }
+  .page-hub .hub-cart { display: none; }
+  .hub-divider { display: none; }
+  .hub-menu-toggle { font-size: .56rem; padding: .6rem .4rem; }
+  .hub-menu-toggle svg { width: 18px; height: 18px; }
+  #hubMenu { width: min(265px, 100vw - 80px); }
+  .benefits { font-size: 10px; letter-spacing: .02em; }
+  .product-layout { gap: 1.5rem; }
+  .summary-panel { top: 128px; }
+}
+@media (max-width: 760px) {
+  :root { --gutter: clamp(.85rem, 4vw, 1.5rem); }
+  .benefits { grid-template-columns: 1fr 1fr; }
+  .benefits div:nth-child(2) { display: none; }
+  .benefits div { gap: .4rem; }
+  .hero { min-height: clamp(245px, 50vw, 340px); padding: 2rem 0; }
+  .hero h1 { font-size: 9vw; }
+  .kicker { font-size: clamp(.55rem, 1.7vw, .75rem); letter-spacing: .19em; gap: .5rem; margin: .75rem auto 1.6rem; }
+  .hero-cta { padding: .55rem 1rem; gap: 1rem; font-size: .67rem; }
+  .profiles { gap: .5rem; margin-top: .85rem; }
+  .profiles a { aspect-ratio: .82; justify-content: end; align-items: center; padding: .6rem 0; }
+  .profiles img { width: 100%; mask-image: none; }
+  .profiles a::before { background: linear-gradient(transparent 45%, #000e); }
+  .profiles a::after { display: none; }
+  .profiles span { font: 500 clamp(.78rem, 3.3vw, 1.15rem) var(--sans); }
+  .collection { padding-top: 1.75rem; }
+  .collection h2 { font-size: 1.75rem; margin-bottom: 1rem; }
+  .catalog-layout, .checkout-grid { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .catalog-query input { font-size: 1rem; }
+  .catalog-tools { margin-bottom: .7rem; font-size: .78rem; gap: .4rem; flex-wrap: wrap; }
+  #toggleFilters { font-size: .88rem; gap: .3rem; }
+  .catalog-tools select { padding: .5rem .25rem; max-width: 31%; }
+  #catalogFilters { padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
+  #brands { display: grid; grid-template-columns: 1fr 1fr; font-size: .84rem; gap: .4rem; }
+  .perfume-grid { gap: 1rem .65rem; }
+  .perfume-grid .perfume-card__body { position: relative; padding: .6rem; }
+  .perfume-grid .perfume-card__namelink::after { content: ""; position: absolute; inset: 0; }
+  .perfume-grid .perfume-card__namelink:focus-visible::after { outline: 2px solid var(--gold); outline-offset: -2px; }
+  .perfume-grid .perfume-card__name { font-size: .94rem; }
+  .perfume-card__house { font-size: .63rem; }
+  .perfume-grid .perfume-card__decants { display: none; }
+  .shop-from { font-size: .75rem; color: var(--ink); }
+  .product-media .perfume-card__image { max-width: 360px; }
+  .shop-details { columns: 1; }
+  .related-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .related-card > :not(img) { padding-inline: .6rem; }
+  .related-card:has(img[src$=".png"]) { grid-column: 1 / -1; }
+  .related-card img[src$=".png"] { aspect-ratio: 3 / 2; }
+  .summary-panel { grid-area: auto; position: static; max-height: none; margin-bottom: 0; }
+  .checkout .order-intro { margin-bottom: 1rem; }
+  .checkout .order-submit { width: 100%; }
+  .shop-pack-grid { gap: 1.5rem; }
+}
+@media (max-width: 390px) {
+  .mast-actions > * { padding-inline: .32rem; }
+  .brand { width: 37vw; }
+  .benefits { font-size: 9px; }
+  .product-actions .cart-btn { padding-inline: .7rem; }
+}
+
+#clearFilters { display: block; margin: .5rem 0; padding: .35rem 0; color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
+.order-result, .advisor-main .panel { scroll-margin-top: 155px; }
+.order-summary { flex-wrap: wrap; }
+.order-summary > div:nth-child(2) { flex: 1; min-width: 120px; }
+.quote-breakdown { flex-basis: 100%; }
+.quote-breakdown p { display: flex; justify-content: space-between; align-items: center; gap: .5rem; font-size: .95rem; padding-top: .75rem; }
+.quote-breakdown p:last-child { border-top: 1px solid var(--line); margin-top: .75rem; font-size: 1.1rem; font-weight: 600; }
+.summary-panel:has(.quote-breakdown:not([hidden])) .cart-totals strong { font-size: .95rem; }

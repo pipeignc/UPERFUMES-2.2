@@ -2,7 +2,7 @@
    UPerfumes — script.js
    Sin carrito, sin lógica de compra: solo interacciones de presentación.
    1. Menú móvil (abrir/cerrar)
-   2. Encabezado que se vuelve sólido al hacer scroll
+   2. Accesos del HUB y preferencias de idioma y tema
    3. Marcador de posición automático para fotos que aún no existen
    4. Filtro de catálogo por familia olfativa
    5. Revelado de la cuadrícula al entrar en pantalla (una sola vez)
@@ -45,6 +45,16 @@
       navToggle.setAttribute("aria-label", t(isOpen ? "navToggleClose" : "navToggleOpen"));
     });
 
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && siteNav.classList.contains("is-open")) {
+        navToggle.click();
+        navToggle.focus();
+      }
+    });
+    document.addEventListener("click", event => {
+      if (siteNav.classList.contains("is-open") && !event.target.closest("#siteNav, #navToggle")) navToggle.click();
+    });
+
     // Cierra el menú al elegir una sección (útil en móvil)
     siteNav.querySelectorAll("a").forEach(function (link) {
       link.addEventListener("click", function () {
@@ -53,18 +63,6 @@
         navToggle.setAttribute("aria-label", t("navToggleOpen"));
       });
     });
-  }
-
-  /* ---------------------------------------------------------------------
-     2. Encabezado sólido al hacer scroll
-     --------------------------------------------------------------------- */
-  var header = document.getElementById("siteHeader");
-  if (header) {
-    var updateHeader = function () {
-      header.classList.toggle("is-scrolled", window.scrollY > 40);
-    };
-    updateHeader();
-    window.addEventListener("scroll", updateHeader, { passive: true });
   }
 
   /* ---------------------------------------------------------------------
@@ -465,6 +463,23 @@
 
   var I18N = {
     es: {
+      "shop.catalogLink": "Catálogo",
+      "shop.shipping": "Envíos a todo Chile",
+      "shop.originals": "Perfumes originales",
+      "shop.secure": "Pagos seguros",
+      "shop.bag": "Carrito",
+      "shop.tagline": "Fragancias que dejan huella",
+      "shop.freshGroup": "Frescos",
+      "shop.sweetGroup": "Dulces",
+      "shop.woodGroup": "Amaderados",
+      "shop.brand": "Marca",
+      "shop.sort": "Ordenar",
+      "shop.low": "Menor precio",
+      "shop.highPrice": "Mayor precio",
+      "shop.contact": "Contacto",
+      "shop.delivery": "Entrega",
+      "shop.deliveryFee": "Despacho",
+      "shop.results": "{0} de {1} fragancias",
       "shop.calculating": "Calculando total…",
       "shop.shippingError": "No pudimos calcular el despacho. Revisa tu región y vuelve a intentar.",
       "shop.you": "Tú",
@@ -660,11 +675,7 @@
       "nav.inicio": "Inicio", "nav.recomendador": "Recomendador", "nav.coleccion": "Colección",
       "nav.comprar": "Comprar", "nav.informacion": "Información", "nav.contacto": "Contacto",
       navToggleOpen: "Abrir menú", navToggleClose: "Cerrar menú",
-      "hero.h1": "UPerfumes — fragancias que dejan huella",
-      "hero.imgAlt": "UPerfumes, fragancias que dejan huella. Frascos de Dior Homme Intense y Valentino Uomo sobre mármol oscuro con acentos dorados.",
-      "hero.sub": "Una colección de eaus de parfum, elixires y extraits de alta concentración — de casas como Dior y Jean Paul Gaultier a firmas nicho como Mancera y Mykonos.",
       "hero.cta": "Ver la colección",
-      scrollCue: "Bajar al catálogo",
       "finder.title": "Encuentra tu fragancia",
       "finder.subtitle": "Responde estas cuatro preguntas y te sugerimos la fragancia del catálogo que mejor encaja contigo.",
       "finder.occasion.label": "Ocasión", "finder.occasion.diario": "Diario", "finder.occasion.oficina": "Oficina",
@@ -696,7 +707,7 @@
       "collection.decantsLabel": "Decants disponibles",
       "collection.imgPlaceholder": "Coloca aquí la imagen",
       "collection.imgSize": "800 × 1000\u00A0px sugerido",
-      "collection.filtersEmpty": "No hay fragancias en esta familia todavía.",
+      "collection.filtersEmpty": "No hay fragancias con estos filtros.",
       "collection.notesTop": "Salida", "collection.notesHeart": "Corazón", "collection.notesBase": "Fondo",
       "buy.title": "Comprar un decant",
       "buy.subtitle": "Elige el formato desde la colección — al hacer clic, aparece aquí para que lo agregues al carrito o lo compres ahora.",
@@ -777,6 +788,23 @@
       "confirm.error.text": "Algo falló al verificar el resultado. Si alcanzaste a pagar, escríbenos a feliparfums@gmail.com con la hora aproximada para revisarlo."
     },
     en: {
+      "shop.catalogLink": "Catalog",
+      "shop.shipping": "Shipping throughout Chile",
+      "shop.originals": "Original perfumes",
+      "shop.secure": "Secure payments",
+      "shop.bag": "Cart",
+      "shop.tagline": "Fragrances that leave a mark",
+      "shop.freshGroup": "Fresh",
+      "shop.sweetGroup": "Sweet",
+      "shop.woodGroup": "Woody",
+      "shop.brand": "Brand",
+      "shop.sort": "Sort by",
+      "shop.low": "Lowest price",
+      "shop.highPrice": "Highest price",
+      "shop.contact": "Contact",
+      "shop.delivery": "Delivery",
+      "shop.deliveryFee": "Shipping",
+      "shop.results": "{0} of {1} fragrances",
       "shop.calculating": "Calculating total…",
       "shop.shippingError": "Could not calculate shipping. Check your region and try again.",
       "shop.you": "You",
@@ -972,11 +1000,7 @@
       "nav.inicio": "Home", "nav.recomendador": "Finder", "nav.coleccion": "Collection",
       "nav.comprar": "Buy", "nav.informacion": "Info", "nav.contacto": "Contact",
       navToggleOpen: "Open menu", navToggleClose: "Close menu",
-      "hero.h1": "UPerfumes — fragrances that leave a mark",
-      "hero.imgAlt": "UPerfumes, fragrances that leave a mark. Bottles of Dior Homme Intense and Valentino Uomo on dark marble with gold accents.",
-      "hero.sub": "A collection of high-concentration eaux de parfum, elixirs and extraits — from houses like Dior and Jean Paul Gaultier to niche names like Mancera and Mykonos.",
       "hero.cta": "View the collection",
-      scrollCue: "Scroll to catalog",
       "finder.title": "Find your fragrance",
       "finder.subtitle": "Answer these four questions and we'll suggest the fragrance in the catalog that fits you best.",
       "finder.occasion.label": "Occasion", "finder.occasion.diario": "Everyday", "finder.occasion.oficina": "Office",
@@ -1008,7 +1032,7 @@
       "collection.decantsLabel": "Decants available",
       "collection.imgPlaceholder": "Place the image here",
       "collection.imgSize": "800 × 1000\u00A0px suggested",
-      "collection.filtersEmpty": "No fragrances in this family yet.",
+      "collection.filtersEmpty": "No fragrances match these filters.",
       "collection.notesTop": "Top", "collection.notesHeart": "Heart", "collection.notesBase": "Base",
       "buy.title": "Buy a decant",
       "buy.subtitle": "Choose a format from the collection — clicking one brings it here so you can add it to your cart or buy it now.",
@@ -1089,6 +1113,23 @@
       "confirm.error.text": "Something failed while checking the result. If you did pay, write to us at feliparfums@gmail.com with the approximate time so we can check it."
     },
     pt: {
+      "shop.catalogLink": "Catálogo",
+      "shop.shipping": "Envios para todo o Chile",
+      "shop.originals": "Perfumes originais",
+      "shop.secure": "Pagamentos seguros",
+      "shop.bag": "Carrinho",
+      "shop.tagline": "Fragrâncias que deixam marca",
+      "shop.freshGroup": "Frescos",
+      "shop.sweetGroup": "Doces",
+      "shop.woodGroup": "Amadeirados",
+      "shop.brand": "Marca",
+      "shop.sort": "Ordenar",
+      "shop.low": "Menor preço",
+      "shop.highPrice": "Maior preço",
+      "shop.contact": "Contacto",
+      "shop.delivery": "Entrega",
+      "shop.deliveryFee": "Portes",
+      "shop.results": "{0} de {1} fragrâncias",
       "shop.calculating": "A calcular o total…",
       "shop.shippingError": "Não foi possível calcular os portes. Verifica a região e tenta novamente.",
       "shop.you": "Tu",
@@ -1284,11 +1325,7 @@
       "nav.inicio": "Início", "nav.recomendador": "Recomendador", "nav.coleccion": "Coleção",
       "nav.comprar": "Comprar", "nav.informacion": "Informação", "nav.contacto": "Contacto",
       navToggleOpen: "Abrir menu", navToggleClose: "Fechar menu",
-      "hero.h1": "UPerfumes — fragrâncias que deixam marca",
-      "hero.imgAlt": "UPerfumes, fragrâncias que deixam marca. Frascos de Dior Homme Intense e Valentino Uomo sobre mármore escuro com acentos dourados.",
-      "hero.sub": "Uma coleção de eaux de parfum, elixires e extraits de alta concentração — de casas como Dior e Jean Paul Gaultier a marcas nicho como Mancera e Mykonos.",
       "hero.cta": "Ver a coleção",
-      scrollCue: "Descer para o catálogo",
       "finder.title": "Encontra a tua fragrância",
       "finder.subtitle": "Responde a estas quatro perguntas e sugerimos-te a fragrância do catálogo que melhor combina contigo.",
       "finder.occasion.label": "Ocasião", "finder.occasion.diario": "Diário", "finder.occasion.oficina": "Escritório",
@@ -1320,7 +1357,7 @@
       "collection.decantsLabel": "Decants disponíveis",
       "collection.imgPlaceholder": "Coloca aqui a imagem",
       "collection.imgSize": "800 × 1000\u00A0px sugerido",
-      "collection.filtersEmpty": "Ainda não há fragrâncias nesta família.",
+      "collection.filtersEmpty": "Não há fragrâncias com estes filtros.",
       "collection.notesTop": "Saída", "collection.notesHeart": "Coração", "collection.notesBase": "Fundo",
       "buy.title": "Comprar um decant",
       "buy.subtitle": "Escolhe o formato a partir da coleção — ao clicares, aparece aqui para o adicionares ao carrinho ou comprares já.",
@@ -1602,17 +1639,6 @@
   }
 
   /* ---------------------------------------------------------------------
-     8. Botón "bajar al catálogo" del hero
-     --------------------------------------------------------------------- */
-  var scrollCue = document.getElementById("scrollCue");
-  if (scrollCue) {
-    scrollCue.addEventListener("click", function () {
-      var target = document.getElementById("coleccion");
-      if (target) target.scrollIntoView({ behavior: "smooth" });
-    });
-  }
-
-  /* ---------------------------------------------------------------------
      8b. Comprar un decant (sin carrito, a propósito)
      ---------------------------------------------------------------------
      Flujo de UN solo producto a la vez:
@@ -1780,7 +1806,12 @@
       menu.classList.toggle("hub-open", open);
     }
     menuToggle.addEventListener("click", () => toggleHub(menuToggle.getAttribute("aria-expanded") !== "true"));
-    menu.addEventListener("click", () => toggleHub(false));
+    menu.addEventListener("click", event => {
+      if (event.target.closest("a")) toggleHub(false);
+    });
+    document.addEventListener("click", event => {
+      if (!event.target.closest("#pageHub")) toggleHub(false);
+    });
     document.addEventListener("keydown", event => {
       if (event.key === "Escape" && menu.classList.contains("hub-open")) {
         toggleHub(false);
@@ -1788,7 +1819,7 @@
       }
     });
   }
-  var hubLinks = document.querySelectorAll(".hub-link");
+  var hubLinks = document.querySelectorAll(".hub-link[data-section]");
   if (hubLinks.length && "IntersectionObserver" in window) {
     var hubMap = {};
     hubLinks.forEach(function (link) {
@@ -1947,12 +1978,14 @@
      12. Recordar tema e idioma entre páginas
      ---------------------------------------------------------------------
      Con catálogo, ficha de producto, carrito y pago en páginas distintas,
-     volver a español/oscuro en cada clic sería molesto: la elección se
+     volver a español/claro en cada clic sería molesto: la elección se
      guarda en el navegador y cada página la recupera al cargar. Si el
      navegador no permite almacenamiento, simplemente no se recuerda.
   */
   var savedTheme = storeGet("up_theme");
-  if (savedTheme === "light") {
+  if (savedTheme === "dark") {
+    document.documentElement.removeAttribute("data-theme");
+  } else {
     document.documentElement.setAttribute("data-theme", "light");
     if (themeToggle) {
       themeToggle.setAttribute("aria-checked", "true");

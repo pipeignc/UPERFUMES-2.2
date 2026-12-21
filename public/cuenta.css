@@ -1,7 +1,7 @@
 .account-main {
   width: min(65rem, 100% - 2 * var(--gutter));
   margin: auto;
-  padding: clamp(7rem, 15vh, 11rem) 0 9rem;
+  padding: 3rem 0 9rem;
 }
 .account-main h1, .account-main h2, .account-main h3, #registration legend {
   font: 400 1.45rem/1.2 var(--serif);
@@ -120,7 +120,7 @@
   #logout svg { display: none; }
 }
 @media (max-width: 550px) {
-  .account-main { padding-top: 6.5rem; }
+  .account-main { padding-top: 1.5rem; }
   .field-grid { grid-template-columns: minmax(0, 1fr); }
   .identity { gap: .85rem; }
   .identity h2 { font-size: 1.35rem; }
@@ -132,18 +132,6 @@
   .order-line { font-size: .92rem; }
 }
 
-/* Deja espacio para el HUB fijo y el buscador en pantallas medianas. */
-@media (min-width: 901px) and (max-width: 1290px) {
-  .account-main { width: min(65rem, 100% - 8.5rem - var(--gutter)); margin-left: var(--gutter); }
-  .account-layout { grid-template-columns: 12rem minmax(0, 1fr); gap: 1.5rem; }
-}
-@media (min-width: 761px) and (max-width: 1120px) {
-  .header-inner:has(form[role="search"]) { flex-wrap: nowrap; }
-  .header-inner:has(.account-link) .site-nav { flex: 1 1 auto; flex-wrap: wrap; justify-content: center; gap: .25rem .75rem; }
-  .header-search { flex: 0 0 8rem; }
-  .header-inner .search-box { gap: .5rem; padding-inline: .65rem; }
-  .account-main { padding-top: 9rem; }
-}
 @media (max-width: 900px) {
   #authStatus:not(:empty) { bottom: 5rem; }
   .account-main :is(button, input, select) { scroll-margin-block: 8rem 6rem; }

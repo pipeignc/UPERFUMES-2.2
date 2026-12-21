@@ -37,13 +37,140 @@
       const name = isPack ? translated('h3', () => t(item.id)) : node('h3', item.name);
       card.append(photo, node('small', item.house), name,
         translated('p', () => isPack ? t('relatedPack') : pf(item).family));
+      const amount = isPack ? item.price : Math.min(...item.formats.map(f => f.price));
+      card.append(node('strong', money(amount)));
       if (!item.available) card.append(translated('small', () => t('sold')));
       grid.append(card);
     }
     document.getElementById('relatedProducts').hidden = !selection.length;
   }
 
+  function initCatalog(grid, products) {
+    const controls = document.getElementById('catalogSearch');
+    const fields = controls.elements;
+    const header = document.getElementById('headerSearch');
+    const toggle = document.getElementById('toggleFilters');
+    const panel = document.getElementById('catalogFilters');
+    const brands = document.getElementById('brands');
+    const results = document.getElementById('resultsCount');
+    const mobile = window.matchMedia('(max-width: 760px)');
+    const cards = Array.from(grid.querySelectorAll('[data-perfume].perfume-card'));
+    const product = card => products[card.dataset.perfume];
+    const price = p => Math.min(...p.formats.map(f => f.price));
+    const showResults = () => {
+      if (location.hash !== '#coleccion') location.hash = 'coleccion';
+      else document.getElementById('coleccion').scrollIntoView({block:'start'});
+    };
+
+    function expand(open) {
+      panel.hidden = !open;
+      toggle.setAttribute('aria-expanded', String(open));
+    }
+    expand(!mobile.matches);
+    mobile.addEventListener?.('change', () => expand(!mobile.matches));
+    toggle.addEventListener('click', () => expand(panel.hidden));
+
+    const houses = new Set(Object.values(products).map(p => p.house));
+    for (const house of [...houses].sort()) {
+      const label = node('label', house);
+      const input = document.createElement('input');
+      input.type = 'checkbox';
+      input.name = 'brand';
+      input.value = house;
+      label.prepend(input);
+      brands.append(label);
+    }
+
+    for (const card of cards) {
+      const p = product(card);
+      if (!p) continue;
+      const amount = money(price(p));
+      const line = translated('p', () => t('from', amount, t(p.available ? 'available' : 'sold')), 'shop-from');
+      card.querySelector('.perfume-card__decants').before(line);
+      if (!p.available) card.append(translated('span', () => t('sold'), 'sold-badge'));
+      card.querySelectorAll('.decant-buy').forEach(button => {
+        const format = p.formats.find(f => f.ml === Number(button.dataset.ml));
+        button.disabled = !format?.available;
+        localize(button.querySelector('.decant-price'), () => format?.available ? money(format.price) : t('sold'));
+      });
+    }
+
+    function sortCards() {
+      const sort = fields.sort.value;
+      const ordered = cards.slice();
+      if (sort === 'name') ordered.sort((a,b) => product(a).name.localeCompare(product(b).name));
+      if (sort === 'asc' || sort === 'desc') {
+        const direction = sort === 'asc' ? 1 : -1;
+        ordered.sort((a,b) => direction * (price(product(a)) - price(product(b))));
+      }
+      grid.append(...ordered);
+    }
+
+    function filter() {
+      const terms = normalize(fields.query.value).split(/\s+/).filter(Boolean);
+      const selected = Array.from(brands.querySelectorAll(':checked'), input => input.value);
+      const { occasion, profile, family } = fields;
+      const stock = fields.stock.checked;
+      const budget = Number(fields.budget.value) || Infinity;
+      let count = 0;
+      for (const card of cards) {
+        const p = product(card);
+        if (!p) continue;
+        const keywords = normalize([p.house, p.name, p.badge].join(' '));
+        const visible = terms.every(term => keywords.includes(term))
+          && (!selected.length || selected.includes(p.house))
+          && (!occasion.value || p.occasions.includes(occasion.value))
+          && (!profile.value || p.profiles.includes(profile.value))
+          && (!family.value || p.family === family.value)
+          && (!stock || p.available)
+          && p.formats.some(f => f.price <= budget && (!stock || f.available));
+        card.hidden = !visible;
+        if (visible) count++;
+      }
+      localize(results, () => t('results', count, cards.length));
+      document.getElementById('filtersEmpty').hidden = count > 0;
+      header.elements.query.value = fields.query.value;
+      document.getElementById('clearFilters').hidden = !(
+        terms.length || selected.length || occasion.value || profile.value || family.value || stock || fields.budget.value
+      );
+    }
+
+    const params = new URLSearchParams(location.search);
+    fields.query.value = params.get('query') || '';
+    fields.profile.value = params.get('profile') || '';
+    controls.addEventListener('input', filter);
+    fields.sort.addEventListener('change', sortCards);
+    controls.addEventListener('reset', () => setTimeout(() => { sortCards(); filter(); }, 0));
+    controls.addEventListener('submit', event => {
+      event.preventDefault();
+      if (mobile.matches) expand(false);
+      showResults();
+    });
+    header.addEventListener('input', () => {
+      fields.query.value = header.elements.query.value;
+      filter();
+    });
+    header.addEventListener('submit', event => {
+      event.preventDefault();
+      fields.query.value = header.elements.query.value;
+      filter();
+      showResults();
+    });
+    document.querySelectorAll('.profiles [data-profile]').forEach(link => {
+      link.addEventListener('click', event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        controls.reset();
+        fields.profile.value = link.dataset.profile;
+        filter();
+        showResults();
+      });
+    });
+    filter();
+  }
+
   async function init() {
+    if (!document.querySelector('#perfumeGrid, #packList, #productInfo')) return;
     let data;
     try { const response=await fetch('/api/catalog'); if(!response.ok) throw Error(); data=await response.json(); }
     catch {
@@ -52,47 +179,7 @@
       return;
     }
     const grid=document.getElementById('perfumeGrid');
-    if(grid) {
-      const controls = document.getElementById('catalogSearch');
-      const fields = controls.elements;
-      const toggle = document.getElementById('toggleFilters');
-      const panel = document.getElementById('catalogFilters');
-      toggle.addEventListener('click', () => {
-        panel.hidden = !panel.hidden;
-        toggle.setAttribute('aria-expanded', String(!panel.hidden));
-      });
-      function filter() {
-        const terms=normalize(document.getElementById('shopSearch').value).split(/\s+/).filter(Boolean);
-        const occasion=fields.occasion.value;
-        const profile=fields.profile.value;
-        const budget=Number(fields.budget.value) || Infinity;
-        const stock=fields.stock.checked;
-        const family=fields.family.value;
-        let count=0;
-        grid.querySelectorAll('.perfume-card[data-perfume]').forEach(card=>{
-          const p=data.products[card.dataset.perfume]; if(!p) return;
-          const visible=terms.every(t=>normalize(p.house+' '+p.name+' '+p.badge).includes(t)) && (!occasion||p.occasions.includes(occasion)) && (!profile||p.profiles.includes(profile)) && (!stock||p.available) && p.formats.some(f=>f.price<=budget && (!stock||f.available)) && (!family||p.family===family);
-          card.hidden=!visible; card.classList.toggle('is-filtered-out',!visible); if(visible) count++;
-        });
-        document.getElementById('filtersEmpty').hidden = count > 0;
-      }
-      grid.querySelectorAll('.perfume-card[data-perfume]').forEach(card=>{
-        const p=data.products[card.dataset.perfume]; if(!p) return;
-        const price=Math.min(...p.formats.map(f=>f.price));
-        card.prepend(translated('p', () => t('from', money(price), t(p.available ? 'available' : 'sold')), 'shop-from'));
-        card.querySelectorAll('.decant-buy').forEach(button=>{
-          const format=p.formats.find(f=>f.ml===Number(button.dataset.ml));
-          button.disabled=!format?.available;
-          localize(button.querySelector('.decant-price'), () => format?.available ? money(format.price) : t('sold'));
-        });
-      });
-      const showResults = () => document.getElementById('coleccion').scrollIntoView({block:'start'});
-      controls.addEventListener('submit', e => { e.preventDefault(); panel.hidden = true; toggle.setAttribute('aria-expanded','false'); showResults(); });
-      controls.addEventListener('input', () => { filter(); showResults(); });
-      fields.query.value = new URLSearchParams(location.search).get('query') || '';
-      controls.addEventListener('reset', () => setTimeout(filter, 0));
-      filter();
-    }
+    if (grid) initCatalog(grid, data.products);
     const cards = document.getElementById('packList');
     if (cards) {
       cards.removeAttribute('data-i18n');
@@ -131,14 +218,14 @@
       const details=node('section','','shop-details');
       details.append(
         translated('h2', () => t('suit')),
-        translated('p', () => pf(p).desc),
         translated('p', () => t('strength', t(p.intensity.startsWith('Alta') ? 'high' : 'medium'))),
         translated('p', () => t('ideal', p.occasions.map(o => window.UPerfumes.t('finder.matched.occasion.' + o)).join(', ')))
       );
       const media=node('figure','');
       if(p.decantImage) {const image=document.createElement('img');image.src=p.decantImage;image.alt=p.name;media.append(image,translated('figcaption', () => t('photo')));}
       else media.append(translated('figcaption', () => t('reference')));
-      details.append(media);document.getElementById('productInfo').append(details);
+      details.append(media);
+      document.getElementById('productLayout').after(details);
     }
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();

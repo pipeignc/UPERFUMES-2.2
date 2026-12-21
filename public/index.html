@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -26,220 +26,71 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2314100D'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='30' fill='%23C6A15B' text-anchor='middle'%3EU%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="/advisor.css">
 <link rel="stylesheet" href="/shop.css">
+<link rel="stylesheet" href="/storefront.css">
 </head>
 <body>
 
 <a class="skip-link" href="#coleccion" data-i18n="skipLink">Saltar al catálogo</a>
 
-<!--
-  =========================================================================
-  ENCABEZADO
-  Barra fija que cambia de transparente a sólida al hacer scroll (ver script.js).
-  =========================================================================
--->
 <header class="site-header" id="siteHeader">
-  <div class="header-inner">
-    <a href="#inicio" class="logo">UPerfumes</a>
+  <a href="/#inicio" class="logo">UPerfumes</a>
+</header>
+<script src="/navigation.js"></script>
+
+<main>
+  <section class="hero" id="inicio">
+    <div class="hero-inner">
+      <h1>UPerfumes</h1>
+      <p class="kicker" data-i18n="shop.tagline">Fragancias que dejan huella</p>
+      <a class="hero-cta" href="#coleccion"><span data-i18n="hero.cta">Ver la colección</span> <span aria-hidden="true">⟶</span></a>
+    </div>
+  </section>
+
+  <nav class="profiles" data-i18n-aria="shop.profile" aria-label="Perfil">
+    <a href="/?profile=fresco#coleccion" data-profile="fresco">
+      <img src="/images/mancera-cedrat-boise.jpg" alt="">
+      <span data-i18n="shop.freshGroup">Frescos</span>
+    </a>
+    <a href="/?profile=dulce#coleccion" data-profile="dulce">
+      <img src="/images/invictus-victory-elixir.jpg" alt="">
+      <span data-i18n="shop.sweetGroup">Dulces</span>
+    </a>
+    <a href="/?profile=amaderado#coleccion" data-profile="amaderado">
+      <img src="/images/azzaro-most-wanted-intense.jpg" alt="">
+      <span data-i18n="shop.woodGroup">Amaderados</span>
+    </a>
+  </nav>
+
+  <section class="collection" id="coleccion">
+    <h2 data-i18n="collection.title">La colección</h2>
+    <div class="catalog-tools">
+      <button type="button" id="toggleFilters" aria-expanded="false" aria-controls="catalogFilters">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 7h4m5 0h11M2 17h11m5 0h4"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>
+        <span data-i18n="shop.filters">Filtros</span>
+      </button>
+      <span id="resultsCount" role="status"></span>
+      <select name="sort" form="catalogSearch" data-i18n-aria="shop.sort" aria-label="Ordenar">
+        <option value="" data-i18n="shop.sort">Ordenar</option>
+        <option value="asc" data-i18n="shop.low">Menor precio</option>
+        <option value="desc" data-i18n="shop.highPrice">Mayor precio</option>
+        <option value="name">A – Z</option>
+      </select>
+    </div>
+    <div class="catalog-layout">
     <form id="catalogSearch" role="search">
-      <div class="search-row"><label class="search-box"><span class="search-icon" aria-hidden="true"></span><input type="search" name="query" id="shopSearch" placeholder="Buscar" data-i18n-placeholder="shop.search" aria-label="Buscar perfume o marca" data-i18n-aria="shop.searchAria"></label>
-        <button type="button" id="toggleFilters" class="cart-btn cart-btn--ghost" aria-expanded="false" aria-controls="catalogFilters" data-i18n="shop.filters">Filtros</button></div>
+      <label class="catalog-query"><input type="search" name="query" id="shopSearch" placeholder="Buscar perfume o marca" data-i18n-placeholder="shop.searchAria" aria-label="Buscar perfume o marca" data-i18n-aria="shop.searchAria"></label>
+      <button id="clearFilters" type="reset" hidden data-i18n="shop.clear">Limpiar búsqueda y filtros</button>
       <div id="catalogFilters" class="shop-filters" hidden>
+        <fieldset id="brands"><legend data-i18n="shop.brand">Marca</legend></fieldset>
         <label><span data-i18n="shop.family">Familia olfativa</span><select name="family"><option value="" data-i18n="shop.any">Todas</option><option value="citrico" data-i18n="shop.citrus">Cítrico</option><option value="aromatico" data-i18n="shop.aromatic">Aromático</option><option value="amaderado" data-i18n="shop.woody">Amaderado</option><option value="floral" data-i18n="shop.floral">Floral</option><option value="oriental" data-i18n="shop.oriental">Oriental</option><option value="gourmand">Gourmand</option></select></label>
         <label><span data-i18n="shop.occasion">Ocasión</span><select name="occasion"><option value="" data-i18n="shop.any">Todas</option><option value="diario" data-i18n="shop.everyday">Diario / universidad</option><option value="oficina" data-i18n="shop.office">Oficina</option><option value="noche" data-i18n="shop.night">Noche</option><option value="cita" data-i18n="shop.date">Cita</option><option value="formal" data-i18n="shop.formal">Evento formal</option></select></label>
         <label><span data-i18n="shop.profile">Perfil</span><select name="profile"><option value="" data-i18n="shop.all">Todos</option><option value="dulce" data-i18n="shop.sweet">Dulce</option><option value="fresco" data-i18n="shop.fresh">Fresco</option><option value="amaderado" data-i18n="shop.woody">Amaderado</option></select></label>
         <label><span data-i18n="shop.limit">Precio máximo (CLP)</span><input name="budget" type="number" min="1" placeholder="Sin límite" data-i18n-placeholder="shop.unlimited"></label>
         <label><input name="stock" type="checkbox"> <span data-i18n="shop.stock">Solo disponibles</span></label>
-        <button type="reset" class="cart-btn cart-btn--ghost" data-i18n="shop.clear">Limpiar búsqueda y filtros</button>
+        <button type="submit" class="cart-btn cart-btn--ghost" data-i18n="shop.search">Buscar</button>
       </div>
     </form>
-
-    <nav class="site-nav" id="siteNav"><a href="/asesor.html#recommend" data-i18n="advisor.recommend">Recomendador IA</a>
-<a href="/asesor.html#chat" data-i18n="advisor.chat">Chat</a>
-<a href="/asesor.html#compare" data-i18n="advisor.compare">Comparador</a>
-      <a href="#recomendador" data-i18n="nav.recomendador">Recomendador</a>
-      <a href="#coleccion" data-i18n="nav.coleccion">Colección</a>
-      <a href="#comprar" data-i18n="nav.comprar">Comprar</a>
-      <a href="#informacion" data-i18n="nav.informacion">Información</a>
-      <a href="#contacto" data-i18n="nav.contacto">Contacto</a>
-    </nav>
-
-    <a class="account-link" href="/cuenta.html" aria-label="Mi cuenta" data-i18n-aria="account.title">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c0-4 3.4-6.5 7.5-6.5s7.5 2.5 7.5 6.5" stroke-linecap="round"/></svg>
-    </a>
-    <button class="nav-toggle" id="navToggle" aria-label="Abrir menú" data-i18n-aria="navToggleOpen" aria-expanded="false" aria-controls="siteNav">
-      <span></span><span></span><span></span>
-    </button>
-  </div>
-</header>
-
-<main>
-
-  <!--
-    =======================================================================
-    HERO
-    Titular + ilustración de un frasco dibujada en SVG (línea, se "dibuja" 
-    sola al cargar la página). No requiere ninguna imagen del usuario:
-    es una ilustración decorativa, no un producto del catálogo.
-    =======================================================================
-  -->
-  <section class="hero" id="inicio">
-    <div class="hero-glow" aria-hidden="true"></div>
-
-    <div class="hero-inner">
-      <!-- La imagen ya trae el logo "UPerfumes" y el eslogan integrados,
-           así que el título principal (h1) queda solo para lectores de
-           pantalla y buscadores (visualmente oculto con .sr-only), para
-           no repetir el mismo mensaje dos veces en pantalla. -->
-      <h1 class="sr-only" data-i18n="hero.h1">UPerfumes — fragancias que dejan huella</h1>
-
-      <div class="hero-banner reveal" style="--d:0">
-        <img src="images/hero-uperfumes.jpg" alt="UPerfumes, fragancias que dejan huella. Frascos de Dior Homme Intense y Valentino Uomo sobre mármol oscuro con acentos dorados." data-i18n-alt="hero.imgAlt" loading="eager">
-      </div>
-
-      <p class="hero-sub reveal" style="--d:1" data-i18n="hero.sub">
-        Una colección de eaus de parfum, elixires y extraits de alta
-        concentración — de casas como Dior y Jean Paul Gaultier a firmas
-        nicho como Mancera y Mykonos.
-      </p>
-      <a href="#coleccion" class="hero-cta reveal" style="--d:2">
-        <span data-i18n="hero.cta">Ver la colección</span>
-        <svg width="16" height="10" viewBox="0 0 16 10" fill="none" aria-hidden="true">
-          <path d="M1 1L8 8L15 1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      </a>
-    </div>
-
-    <button class="scroll-cue" id="scrollCue" aria-label="Bajar al catálogo" data-i18n-aria="scrollCue" type="button">
-      <span></span>
-    </button>
-  </section>
-
-  <!--
-    =======================================================================
-    RECOMENDADOR DE PERFUMES
-    =======================================================================
-    Motor de recomendación simple basado en reglas y pesos (no es un modelo
-    entrenado: es un sistema transparente y explicable, pensado para un
-    catálogo pequeño). La lógica completa y los datos de cada fragancia
-    (ocasión, clima, edad y presupuesto orientativo) viven en script.js,
-    dentro de la constante PERFUMES — no se tocó ninguna tarjeta del
-    catálogo para construir esto.
-
-    Reutiliza el mismo sistema de imágenes de la colección: si guardas
-    las fotos en la carpeta "images" con los nombres ya indicados más
-    abajo en el catálogo, el resultado del recomendador las muestra
-    automáticamente.
-    =======================================================================
-  -->
-  <section class="finder" id="recomendador">
-    <div class="section-head">
-      <h2 data-i18n="finder.title">Encuentra tu fragancia</h2>
-      <p data-i18n="finder.subtitle">Responde estas cuatro preguntas y te sugerimos la fragancia del catálogo que mejor encaja contigo.</p>
-    </div>
-
-    <form class="finder-form" id="finderForm" novalidate>
-
-      <fieldset class="finder-group">
-        <legend class="finder-label" data-i18n="finder.occasion.label">Ocasión</legend>
-        <div class="finder-options" role="radiogroup" aria-label="Ocasión" data-i18n-aria="finder.occasion.label" data-field="occasion">
-          <button type="button" class="filter-chip" role="radio" aria-checked="false" data-value="diario" data-i18n="finder.occasion.diario">Diario</button>
-          <button type="button" class="filter-chip" role="radio" aria-checked="false" data-value="oficina" data-i18n="finder.occasion.oficina">Oficina</button>
-          <button type="button" class="filter-chip" role="radio" aria-checked="false" data-value="noche" data-i18n="finder.occasion.noche">Noche</button>
-          <button type="button" class="filter-chip" role="radio" aria-checked="false" data-value="cita" data-i18n="finder.occasion.cita">Cita</button>
-          <button type="button" class="filter-chip" role="radio" aria-checked="false" data-value="formal" data-i18n="finder.occasion.formal">Evento formal</button>
-        </div>
-      </fieldset>
-
-      <fieldset class="finder-group">
-        <legend class="finder-label" data-i18n="finder.climate.label">Clima</legend>
-        <div class="finder-options" role="radiogroup" aria-label="Clima" data-i18n-aria="finder.climate.label" data-field="climate">
-          <button type="button" class="filter-chip" role="radio" aria-checked="false" data-value="calido" data-i18n="finder.climate.calido">Cálido</button>
-          <button type="button" class="filter-chip" role="radio" aria-checked="false" data-value="frio" data-i18n="finder.climate.frio">Frío</button>
-          <button type="button" class="filter-chip" role="radio" aria-checked="false" data-value="templado" data-i18n="finder.climate.templado">Templado / todo el año</button>
-        </div>
-      </fieldset>
-
-      <fieldset class="finder-group">
-        <legend class="finder-label" data-i18n="finder.age.label">Edad</legend>
-        <div class="finder-options" role="radiogroup" aria-label="Edad" data-i18n-aria="finder.age.label" data-field="age">
-          <button type="button" class="filter-chip" role="radio" aria-checked="false" data-value="18-25">18–25</button>
-          <button type="button" class="filter-chip" role="radio" aria-checked="false" data-value="26-35">26–35</button>
-          <button type="button" class="filter-chip" role="radio" aria-checked="false" data-value="36-45">36–45</button>
-          <button type="button" class="filter-chip" role="radio" aria-checked="false" data-value="46-99" data-i18n="finder.age.plus46">46+</button>
-        </div>
-      </fieldset>
-
-      <fieldset class="finder-group">
-        <legend class="finder-label" data-i18n="finder.budget.label">Presupuesto</legend>
-        <div class="finder-options" role="radiogroup" aria-label="Presupuesto" data-i18n-aria="finder.budget.label" data-field="budget">
-          <button type="button" class="filter-chip" role="radio" aria-checked="false" data-value="accesible" data-i18n="finder.budget.accesible">Accesible</button>
-          <button type="button" class="filter-chip" role="radio" aria-checked="false" data-value="medio" data-i18n="finder.budget.medio">Gama media</button>
-          <button type="button" class="filter-chip" role="radio" aria-checked="false" data-value="alto" data-i18n="finder.budget.alto">Alta gama</button>
-          <button type="button" class="filter-chip" role="radio" aria-checked="false" data-value="cualquiera" data-i18n="finder.budget.cualquiera">Sin preferencia</button>
-        </div>
-      </fieldset>
-
-      <div class="finder-actions">
-        <button type="submit" class="finder-submit" id="finderSubmit" disabled data-i18n="finder.submit">Ver mi recomendación</button>
-        <button type="button" class="finder-reset" id="finderReset" hidden data-i18n="finder.reset">Volver a empezar</button>
-      </div>
-      <p class="finder-hint" id="finderHint" data-i18n="finder.hintIncomplete">Elige una opción en cada pregunta para activar el botón.</p>
-    </form>
-
-    <div class="finder-result" id="finderResult" hidden aria-live="polite"></div>
-  </section>
-
-  <!--
-    =======================================================================
-    CIFRAS DE LA COLECCIÓN
-    Pequeño resumen numérico. Los números aumentan (count-up) una sola vez
-    cuando la sección entra en pantalla.
-    =======================================================================
-  -->
-  <section class="stats" aria-label="La colección en cifras" data-i18n-aria="stats.ariaLabel">
-    <div class="stats-inner">
-      <div class="stat">
-        <span class="stat-number" data-count="catalog">12</span>
-        <span class="stat-label" data-i18n="stats.fragrances">fragancias en catálogo</span>
-      </div>
-      <div class="stat">
-        <span class="stat-number" data-count="8">0</span>
-        <span class="stat-label" data-i18n="stats.houses">casas de perfumería</span>
-      </div>
-      <div class="stat">
-        <span class="stat-number" data-count="6">0</span>
-        <span class="stat-label" data-i18n="stats.families">familias olfativas</span>
-      </div>
-    </div>
-  </section>
-
-  <!--
-    =======================================================================
-    COLECCIÓN / CATÁLOGO
-    =======================================================================
-    INSTRUCCIONES GENERALES PARA LAS IMÁGENES (léelas antes de publicar):
-
-    1. Crea una carpeta llamada "images" en el mismo directorio donde están
-       index.html, styles.css y script.js.
-    2. Guarda cada foto de frasco con el nombre EXACTO indicado en el
-       comentario que precede a su etiqueta <img>, por ejemplo:
-           images/dior-sauvage-edt.jpg
-    3. Tamaño recomendado: 800 x 1000 px (proporción 4:5), fondo neutro o
-       transparente (PNG/WEBP si el frasco lleva fondo transparente).
-    4. No hace falta tocar el HTML: en cuanto el archivo exista con ese
-       nombre en la carpeta "images", la foto reemplaza automáticamente
-       al marcador de posición (el recuadro punteado con el ícono).
-    5. Si prefieres usar otros nombres de archivo, simplemente actualiza
-       el atributo "src" de cada <img> por la ruta que tú quieras.
-    =======================================================================
-  -->
-  <section class="collection" id="coleccion">
-    <div class="section-head">
-      <h2 data-i18n="collection.title">La colección</h2>
-      <p data-i18n="collection.subtitle">Doce fragancias masculinas de alta concentración. Filtra por familia olfativa para encontrar el perfil que buscas.</p>
-    </div>
-
-
+    <div class="catalog-results">
     <div class="perfume-grid" id="perfumeGrid">
 
       <!-- ============ 01 · DIOR SAUVAGE EDT ============ -->
@@ -640,7 +491,9 @@
 
     </div><!-- /.perfume-grid -->
 
-    <p class="filters-empty" id="filtersEmpty" hidden data-i18n="collection.filtersEmpty">No hay fragancias en esta familia todavía.</p>
+    <p class="filters-empty" id="filtersEmpty" hidden data-i18n="collection.filtersEmpty">No hay fragancias con estos filtros.</p>
+    </div>
+    </div>
   </section>
 
   <!--
@@ -662,6 +515,88 @@
 
     <div class="buy-panel" id="buyPanel">
       <p class="buy-empty" data-i18n="buy.empty">Todavía no elegiste un decant. Ve a la <a href="#coleccion">colección</a> y haz clic en el formato que quieras (3, 5 o 10&nbsp;ml).</p>
+    </div>
+  </section>
+
+  <section class="finder" id="recomendador">
+    <div class="section-head">
+      <h2 data-i18n="finder.title">Encuentra tu fragancia</h2>
+      <p data-i18n="finder.subtitle">Responde estas cuatro preguntas y te sugerimos la fragancia del catálogo que mejor encaja contigo.</p>
+    </div>
+
+    <form class="finder-form" id="finderForm" novalidate>
+
+      <fieldset class="finder-group">
+        <legend class="finder-label" data-i18n="finder.occasion.label">Ocasión</legend>
+        <div class="finder-options" role="radiogroup" aria-label="Ocasión" data-i18n-aria="finder.occasion.label" data-field="occasion">
+          <button type="button" class="filter-chip" role="radio" aria-checked="false" data-value="diario" data-i18n="finder.occasion.diario">Diario</button>
+          <button type="button" class="filter-chip" role="radio" aria-checked="false" data-value="oficina" data-i18n="finder.occasion.oficina">Oficina</button>
+          <button type="button" class="filter-chip" role="radio" aria-checked="false" data-value="noche" data-i18n="finder.occasion.noche">Noche</button>
+          <button type="button" class="filter-chip" role="radio" aria-checked="false" data-value="cita" data-i18n="finder.occasion.cita">Cita</button>
+          <button type="button" class="filter-chip" role="radio" aria-checked="false" data-value="formal" data-i18n="finder.occasion.formal">Evento formal</button>
+        </div>
+      </fieldset>
+
+      <fieldset class="finder-group">
+        <legend class="finder-label" data-i18n="finder.climate.label">Clima</legend>
+        <div class="finder-options" role="radiogroup" aria-label="Clima" data-i18n-aria="finder.climate.label" data-field="climate">
+          <button type="button" class="filter-chip" role="radio" aria-checked="false" data-value="calido" data-i18n="finder.climate.calido">Cálido</button>
+          <button type="button" class="filter-chip" role="radio" aria-checked="false" data-value="frio" data-i18n="finder.climate.frio">Frío</button>
+          <button type="button" class="filter-chip" role="radio" aria-checked="false" data-value="templado" data-i18n="finder.climate.templado">Templado / todo el año</button>
+        </div>
+      </fieldset>
+
+      <fieldset class="finder-group">
+        <legend class="finder-label" data-i18n="finder.age.label">Edad</legend>
+        <div class="finder-options" role="radiogroup" aria-label="Edad" data-i18n-aria="finder.age.label" data-field="age">
+          <button type="button" class="filter-chip" role="radio" aria-checked="false" data-value="18-25">18–25</button>
+          <button type="button" class="filter-chip" role="radio" aria-checked="false" data-value="26-35">26–35</button>
+          <button type="button" class="filter-chip" role="radio" aria-checked="false" data-value="36-45">36–45</button>
+          <button type="button" class="filter-chip" role="radio" aria-checked="false" data-value="46-99" data-i18n="finder.age.plus46">46+</button>
+        </div>
+      </fieldset>
+
+      <fieldset class="finder-group">
+        <legend class="finder-label" data-i18n="finder.budget.label">Presupuesto</legend>
+        <div class="finder-options" role="radiogroup" aria-label="Presupuesto" data-i18n-aria="finder.budget.label" data-field="budget">
+          <button type="button" class="filter-chip" role="radio" aria-checked="false" data-value="accesible" data-i18n="finder.budget.accesible">Accesible</button>
+          <button type="button" class="filter-chip" role="radio" aria-checked="false" data-value="medio" data-i18n="finder.budget.medio">Gama media</button>
+          <button type="button" class="filter-chip" role="radio" aria-checked="false" data-value="alto" data-i18n="finder.budget.alto">Alta gama</button>
+          <button type="button" class="filter-chip" role="radio" aria-checked="false" data-value="cualquiera" data-i18n="finder.budget.cualquiera">Sin preferencia</button>
+        </div>
+      </fieldset>
+
+      <div class="finder-actions">
+        <button type="submit" class="finder-submit" id="finderSubmit" disabled data-i18n="finder.submit">Ver mi recomendación</button>
+        <button type="button" class="finder-reset" id="finderReset" hidden data-i18n="finder.reset">Volver a empezar</button>
+      </div>
+      <p class="finder-hint" id="finderHint" data-i18n="finder.hintIncomplete">Elige una opción en cada pregunta para activar el botón.</p>
+    </form>
+
+    <div class="finder-result" id="finderResult" hidden aria-live="polite"></div>
+  </section>
+
+  <!--
+    =======================================================================
+    CIFRAS DE LA COLECCIÓN
+    Pequeño resumen numérico. Los números aumentan (count-up) una sola vez
+    cuando la sección entra en pantalla.
+    =======================================================================
+  -->
+  <section class="stats" aria-label="La colección en cifras" data-i18n-aria="stats.ariaLabel">
+    <div class="stats-inner">
+      <div class="stat">
+        <span class="stat-number" data-count="catalog">12</span>
+        <span class="stat-label" data-i18n="stats.fragrances">fragancias en catálogo</span>
+      </div>
+      <div class="stat">
+        <span class="stat-number" data-count="8">0</span>
+        <span class="stat-label" data-i18n="stats.houses">casas de perfumería</span>
+      </div>
+      <div class="stat">
+        <span class="stat-number" data-count="6">0</span>
+        <span class="stat-label" data-i18n="stats.families">familias olfativas</span>
+      </div>
     </div>
   </section>
 
@@ -736,80 +671,6 @@
     <p data-i18n="footer.disclaimer">© 2026 UPerfumes. Todas las marcas y nombres de fragancias mencionados pertenecen a sus respectivos propietarios. UPerfumes no está afiliado a dichas casas de perfumería.</p>
   </div>
 </footer>
-
-<!--
-  =========================================================================
-  HUB
-  Panel fijo (no se mueve con el scroll) con acceso directo a cada sección
-  de la página — resalta la sección activa a medida que se hace scroll —
-  y el interruptor de modo claro/oscuro. En pantallas angostas se reduce
-  a un botón circular con solo el interruptor.
-
-  Nota sobre el modo claro/oscuro: la preferencia se aplica al instante
-  con JavaScript (atributo data-theme en <html>) y no se guarda entre
-  recargas de página — por diseño, para no depender de almacenamiento
-  local del navegador. Si quieres que se recuerde, dímelo y lo agrego.
-  =========================================================================
--->
-<aside class="page-hub" id="pageHub" aria-label="Navegación rápida y modo de color" data-i18n-aria="hub.ariaLabel">
-  <button type="button" class="hub-menu-toggle" aria-expanded="false" aria-controls="hubMenu">HUB</button>
-  <nav class="hub-nav" id="hubMenu" aria-label="Ir a sección" data-i18n-aria="hub.navAriaLabel">
-    <a href="/packs.html" class="hub-link"><span class="hub-dot" aria-hidden="true"></span><span class="hub-text" data-i18n="shop.packs">Packs</span></a>
-    <a href="#inicio" class="hub-link" data-section="inicio">
-      <span class="hub-dot" aria-hidden="true"></span><span class="hub-text" data-i18n="nav.inicio">Inicio</span>
-    </a>
-    <a href="#recomendador" class="hub-link" data-section="recomendador">
-      <span class="hub-dot" aria-hidden="true"></span><span class="hub-text" data-i18n="nav.recomendador">Recomendador</span>
-    </a>
-    <a href="#coleccion" class="hub-link" data-section="coleccion">
-      <span class="hub-dot" aria-hidden="true"></span><span class="hub-text" data-i18n="nav.coleccion">Colección</span>
-    </a>
-    <a href="#comprar" class="hub-link" data-section="comprar">
-      <span class="hub-dot" aria-hidden="true"></span><span class="hub-text" data-i18n="nav.comprar">Comprar</span>
-    </a>
-    <a href="#informacion" class="hub-link" data-section="informacion">
-      <span class="hub-dot" aria-hidden="true"></span><span class="hub-text" data-i18n="nav.informacion">Información</span>
-    </a>
-    <a href="#contacto" class="hub-link" data-section="contacto">
-      <span class="hub-dot" aria-hidden="true"></span><span class="hub-text" data-i18n="nav.contacto">Contacto</span>
-    </a>
-  <a href="/asesor.html#recommend" class="hub-link"><span class="hub-dot" aria-hidden="true"></span><span class="hub-text" data-i18n="advisor.recommend">Recomendador IA</span></a>
-<a href="/asesor.html#chat" class="hub-link"><span class="hub-dot" aria-hidden="true"></span><span class="hub-text" data-i18n="advisor.chat">Chat</span></a>
-<a href="/asesor.html#compare" class="hub-link"><span class="hub-dot" aria-hidden="true"></span><span class="hub-text" data-i18n="advisor.compare">Comparador</span></a></nav>
-
-  <div class="hub-divider" aria-hidden="true"></div>
-
-  <button type="button" class="theme-toggle" id="themeToggle" role="switch" aria-checked="false" aria-label="Cambiar a modo claro">
-    <svg class="theme-toggle__icon theme-toggle__icon--sun" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-      <circle cx="10" cy="10" r="3.6" stroke="currentColor" stroke-width="1.3"/>
-      <path d="M10 1.5V3.5M10 16.5V18.5M18.5 10H16.5M3.5 10H1.5M15.6 4.4L14.2 5.8M5.8 14.2L4.4 15.6M15.6 15.6L14.2 14.2M5.8 5.8L4.4 4.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
-    </svg>
-    <span class="theme-toggle__track"><span class="theme-toggle__thumb"></span></span>
-    <svg class="theme-toggle__icon theme-toggle__icon--moon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-      <path d="M17 11.5A7 7 0 018.5 3a7 7 0 108.5 8.5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
-    </svg>
-  </button>
-
-  <div class="hub-divider" aria-hidden="true"></div>
-
-  <!--
-    Selector de idioma: español (bandera de España), inglés (bandera del
-    Reino Unido) y portugués (bandera de Portugal). Cambia solo el texto
-    de la página (ver LANG_DICT en script.js); los nombres de marcas y
-    perfumes, y el correo del pedido, se mantienen igual en los tres.
-  -->
-  <div class="hub-lang" id="langSwitch" role="group" aria-label="Idioma / Language / Idioma">
-    <button type="button" class="hub-lang__btn is-active" data-lang="es" aria-pressed="true" aria-label="Español" title="Español">
-      <span class="hub-lang__flag" aria-hidden="true">🇪🇸</span>
-    </button>
-    <button type="button" class="hub-lang__btn" data-lang="en" aria-pressed="false" aria-label="English" title="English">
-      <span class="hub-lang__flag" aria-hidden="true">🇬🇧</span>
-    </button>
-    <button type="button" class="hub-lang__btn" data-lang="pt" aria-pressed="false" aria-label="Português" title="Português">
-      <span class="hub-lang__flag" aria-hidden="true">🇵🇹</span>
-    </button>
-  </div>
-</aside>
 
 <script src="cart.js"></script>
 <script src="script.js"></script>

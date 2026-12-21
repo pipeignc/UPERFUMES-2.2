@@ -60,7 +60,7 @@
         '<label class="format-option' + (checked ? " is-checked" : "") + '">' +
           '<input type="radio" name="ml" value="' + ml + '"' + (checked ? " checked" : "") + (available ? "" : " disabled") + ">" +
           '<span class="format-option__ml">' + ml + " ml</span>" +
-          '<span class="format-option__price">' + (available ? formatCLP(product.prices[ml]) : "Agotado") + "</span>" +
+          '<span class="format-option__price">' + (available ? formatCLP(product.prices[ml]) : tr("shop.sold", "Agotado")) + "</span>" +
         "</label>"
       );
     }).join("");
@@ -89,7 +89,7 @@
     if (!product) return;
     const stockLabels = {es: "Stock disponible", en: "Available stock", pt: "Estoque disponível"};
     el("productStock").hidden = !Number.isInteger(product.stockMl);
-    el("productStock").textContent = (stockLabels[document.documentElement.lang] || stockLabels.es) + ": " + product.stockMl + " ml";
+    el("productStock").textContent = (stockLabels[site().getLang()] || stockLabels.es) + ": " + product.stockMl + " ml";
     el("productHouse").textContent = product.house;
     el("productTitle").innerHTML =
       product.name + (product.badge ? ' <span class="badge">' + product.badge + "</span>" : "");
@@ -160,6 +160,9 @@
     });
   }
 
-  document.addEventListener("uperfumes:languagechange", renderLocalized);
+  document.addEventListener("uperfumes:languagechange", function () {
+    if (product) renderFormats();
+    renderLocalized();
+  });
   document.addEventListener("DOMContentLoaded", init);
 })();

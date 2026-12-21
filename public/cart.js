@@ -308,16 +308,18 @@
   }
 
   function updateBadge() {
-    var badge = el("cartBadge");
-    var toggle = el("cartToggle");
     var n = count();
-    if (badge) {
+    document.querySelectorAll("#cartBadge, #headerBadge").forEach(function (badge) {
       badge.textContent = n > 99 ? "99+" : String(n);
       badge.hidden = n === 0;
-    }
-    if (toggle) {
-      toggle.setAttribute("aria-label", tr("cart.open", "Abrir carrito") + (n ? " (" + n + ")" : ""));
-    }
+      badge.closest("button").setAttribute("aria-label", tr("cart.open", "Abrir carrito") + (n ? " (" + n + ")" : ""));
+    });
+  }
+
+  function setExpanded(open) {
+    document.querySelectorAll('[data-cart-action="toggle"]').forEach(function (button) {
+      button.setAttribute("aria-expanded", String(open));
+    });
   }
 
   function render() {
@@ -367,8 +369,7 @@
     var scrim = el("cartScrim");
     if (scrim) scrim.classList.add("is-open");
     document.body.classList.add("cart-open");
-    var toggle = el("cartToggle");
-    if (toggle) toggle.setAttribute("aria-expanded", "true");
+    setExpanded(true);
     var closeBtn = el("cartClose");
     if (closeBtn) closeBtn.focus();
   }
@@ -381,8 +382,7 @@
     var scrim = el("cartScrim");
     if (scrim) scrim.classList.remove("is-open");
     document.body.classList.remove("cart-open");
-    var toggle = el("cartToggle");
-    if (toggle) toggle.setAttribute("aria-expanded", "false");
+    setExpanded(false);
     if (lastFocus && typeof lastFocus.focus === "function") lastFocus.focus();
   }
 

@@ -56,10 +56,19 @@
     var shipping = document.createElement('section');
     shipping.className = 'shipping-summary';
     shipping.innerHTML = '<label><span class="region-label"></span><select id="shippingRegion" required><option value="">Selecciona tu región</option></select></label><p id="shippingTotal" role="status">Selecciona tu región para conocer el total con despacho.</p>';
-    submitBtn.before(shipping);
+    document.getElementById('fAddress').closest('.order-field').after(shipping);
     var region = shipping.querySelector('select');
     var totalText = shipping.querySelector('p');
-    const { localize, shopText } = window.UPerfumes;
+    submitBtn.before(totalText);
+    const { localize, shopText, t } = window.UPerfumes;
+    const breakdown = document.createElement('div');
+    breakdown.className = 'quote-breakdown';
+    breakdown.hidden = true;
+    breakdown.innerHTML = '<p><span></span><strong></strong></p><p><span></span><strong></strong></p>';
+    document.querySelector('.summary-panel').append(breakdown);
+    const [fee, total] = breakdown.children;
+    localize(fee.firstChild, () => shopText('deliveryFee'));
+    localize(total.firstChild, () => t('cart.total') + ' (CLP)');
     localize(shipping.querySelector('.region-label'), () => shopText('region'));
     localize(region.options[0], () => shopText('regionSelect'));
     const showTotal = (key, ...values) => localize(totalText, () => shopText(key, ...values));
@@ -68,6 +77,7 @@
     async function refreshQuote() {
       var sequence = ++quoteSequence;
       quotation = null;
+      breakdown.hidden = true;
       submitBtn.disabled = true;
       if (!region.value || !getItems().length) { showTotal('regionHelp'); return; }
       showTotal('calculating');
@@ -77,6 +87,9 @@
         if (sequence !== quoteSequence) return;
         if (!response.ok) throw new Error((data.errors || []).join(' '));
         quotation = { ...data, itemsKey:JSON.stringify(getItems()) };
+        fee.lastChild.textContent = formatCLP(data.shipping);
+        total.lastChild.textContent = formatCLP(data.total);
+        breakdown.hidden = false;
         showTotal('totals', formatCLP(data.subtotal), formatCLP(data.shipping), formatCLP(data.total));
         submitBtn.disabled = false;
       } catch(error) { if(sequence===quoteSequence) localize(totalText, () => window.UPerfumes.getLang() === 'es' && error.message ? error.message : shopText('shippingError')); }
@@ -178,6 +191,8 @@
       setText("resultEmail", transfer.email);
 
       formEl.hidden = true;
+      const summary = document.getElementById('orderSummary');
+      if (summary) summary.hidden = true;
       resultEl.hidden = false;
       resultEl.scrollIntoView({ behavior: "smooth", block: "start" });
     }
