@@ -22,4 +22,16 @@ router.get('/api/admin-stock', (req, res) => {
   res.json({ thresholdMl: threshold, products });
 });
 
+router.post('/api/admin-stock', express.json({ limit: '2kb' }), (req, res) => {
+  // El navegador del panel es el único origen autorizado para reponer.
+  if (req.get('origin') !== `http://${req.get('host')}`) return res.sendStatus(403);
+  if (!req.is('application/json')) return res.sendStatus(415);
+  const { id, ml } = req.body || {};
+  if (typeof id !== 'string' || !Object.hasOwn(CATALOG, id) || !Number.isSafeInteger(ml) || ml <= 0) {
+    return res.status(400).json({ error: 'Selecciona un perfume e indica una cantidad entera positiva en ml.' });
+  }
+  if (!inventory.addStock(id, ml)) return res.status(400).json({ error: 'El saldo supera el máximo permitido.' });
+  res.json({ stockMl: inventory.availableMl(id) });
+});
+
 module.exports = router;

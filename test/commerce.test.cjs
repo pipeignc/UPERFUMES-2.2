@@ -20,7 +20,7 @@ const items=[{perfumeId:'pack-frescos',ml:3,qty:1}];
 const order={items,region:'Metropolitana',quotedTotal:21776,customerName:'Cliente Test',customerEmail:'test@example.com',deliveryAddress:'Calle prueba 123',paymentMethod:'webpay'};
 test('packs y despacho se calculan en servidor; Webpay recibe el total y se guarda el desglose',async()=>{
   const catalog=await (await fetch(base+'/api/catalog')).json();
-  assert.deepEqual(catalog.packs.map(p=>p.price),[16776,14376]);
+  assert.deepEqual(catalog.packs.map(p=>p.price),[16776,14376,36776,36776]);
   for(const [region,shipping] of [['Metropolitana',5000],['Maule',10000],['Aysén',15000]]) {
     const result=await post('/api/quote',{items,region});assert.equal(result.status,200);assert.equal(result.body.total,16776+shipping);
   }
@@ -68,16 +68,16 @@ test('catálogo filtra sin duplicar tarjetas y agrega el pack completo al carrit
   const dom = await openPage('/');
   try {
     const doc=dom.window.document;
-    await until(()=>doc.querySelectorAll('.shop-from').length === 12);
+    await until(()=>doc.querySelectorAll('.shop-from').length === 28);
     doc.querySelector('#toggleFilters').click();
     assert.equal(doc.querySelector('#catalogFilters').hidden,false);
     const form=doc.querySelector('#catalogSearch');
     form.elements.family.value='citrico';
     form.elements.occasion.value='diario';
     form.elements.family.dispatchEvent(new dom.window.Event('input',{bubbles:true}));
-    assert.equal(doc.querySelectorAll('#perfumeGrid article:not([hidden])').length,2);
+    assert.equal(doc.querySelectorAll('#perfumeGrid article:not([hidden])').length,4);
     form.reset();
-    await until(()=>doc.querySelectorAll('#perfumeGrid article:not([hidden])').length===12);
+    await until(()=>doc.querySelectorAll('#perfumeGrid article:not([hidden])').length===28);
     const shown = () => [...doc.querySelectorAll('#perfumeGrid article:not([hidden])')].map(card => card.dataset.perfume);
     doc.querySelector('#brands input[value="Dior"]').click();
     assert.deepEqual(shown(), ['dior-sauvage-edt', 'dior-homme-intense']);
@@ -85,7 +85,7 @@ test('catálogo filtra sin duplicar tarjetas y agrega el pack completo al carrit
     form.elements.sort.dispatchEvent(new dom.window.Event('change'));
     assert.deepEqual(shown(), ['dior-homme-intense', 'dior-sauvage-edt']);
     doc.querySelector('#clearFilters').click();
-    await until(() => shown().length === 12);
+    await until(() => shown().length === 28);
     assert.equal(shown()[0], 'dior-sauvage-edt');
     const query = doc.querySelector('#headerSearch input');
     query.value = 'Sauvage';
@@ -99,7 +99,7 @@ test('catálogo filtra sin duplicar tarjetas y agrega el pack completo al carrit
   const packs = await openPage('/packs.html');
   try {
     const doc = packs.window.document;
-    await until(()=>doc.querySelectorAll('.shop-pack button').length===2);
+    await until(()=>doc.querySelectorAll('.shop-pack button').length===4);
     doc.querySelector('[data-lang="en"]').click();
     assert.equal(doc.querySelector('.shop-pack h3').textContent, 'Fresh everyday scents');
     doc.querySelector('[data-lang="pt"]').click();
@@ -107,7 +107,7 @@ test('catálogo filtra sin duplicar tarjetas y agrega el pack completo al carrit
     doc.querySelector('.shop-pack button').click();assert.deepEqual(JSON.parse(JSON.stringify(packs.window.UPCart.items())),[{id:'pack-frescos',ml:3,qty:1}]);
     await until(()=>doc.querySelector('#cartDrawer').textContent.includes('16.776'));const cards = doc.querySelectorAll('.shop-pack');
     assert.deepEqual(Array.from(cards, card => card.querySelector('img').getAttribute('src')),
-      ['/images/pack-frescos.png','/images/pack-dulces.png']);
+      ['/images/pack-frescos.png', '/images/pack-dulces.png', '/images/pack-nichos-dia.png', '/images/pack-nichos-noche.png']);
     cards[1].querySelector('button').click();
     assert.deepEqual(Array.from(packs.window.UPCart.items(), line => line.id), ['pack-frescos','pack-dulces']);
     assert.deepEqual(errors,[]);
@@ -175,6 +175,56 @@ test('el panel privado protege la página y entrega el inventario con credencial
   const api=await fetch(local+'/api/admin-stock',{headers});
   assert.equal(api.status,200);
   const data=await api.json();
-  assert.equal(data.products.length,12);
+  assert.equal(data.products.length,28);
   assert.ok(data.products.every(item=>Number.isInteger(item.stockMl)));
+
+  const day = ['xerjoff-torino-21', 'parfums-de-marly-sedley', 'mancera-french-riviera'];
+  const night = ['parfums-de-marly-althair', 'xerjoff-naxos', 'mancera-amore-caffe'];
+  const loadCatalog = async () => (await fetch(base + '/api/catalog')).json();
+  const catalog = await loadCatalog();
+  const newHouses = ['Parfums de Marly', 'Xerjoff', 'Giorgio Armani'];
+  const additions = Object.values(catalog.products).filter(p =>
+    newHouses.includes(p.house) || (p.house === 'Mancera' && p.id !== 'mancera-cedrat-boise'));
+  assert.equal(additions.length, 16);
+  for (const product of additions) {
+    assert.equal(product.stockMl, 0);
+    assert.equal(product.available, false);
+    const prices = ['Parfums de Marly', 'Xerjoff'].includes(product.house)
+      ? {3: 19490, 5: 25490, 10: 46490}
+      : {3: 6990, 5: 11490, 10: 19990};
+    assert.deepEqual(product.prices, prices);
+    assert.equal((await fetch(base + '/images/' + product.id + '.jpg')).status, 200);
+  }
+  for (const [id, contents] of [
+    ['pack-nichos-dia', day], ['pack-nichos-noche', night]
+  ]) {
+    const pack = catalog.packs.find(p => p.id === id);
+    assert.equal(pack.available, false);
+    assert.deepEqual(pack.items.map(p => [p.perfumeId, p.ml, p.qty]), contents.map(id => [id, 3, 1]));
+    assert.equal((await fetch(base + '/images/' + id + '.png')).status, 200);
+  }
+
+  const restock = (id, ml, origin = local, credentials = headers) => fetch(local + '/api/admin-stock', {
+    method: 'POST',
+    headers: { ...credentials, Origin: origin, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id, ml })
+  });
+  assert.equal((await restock(day[0], 3, local, {})).status, 401);
+  assert.equal((await restock(day[0], 3, 'https://example.com')).status, 403);
+  assert.equal((await restock(day[0], -1)).status, 400);
+  assert.equal((await restock('no-existe', 3)).status, 400);
+  const dayOrder = [{perfumeId: 'pack-nichos-dia', ml: 3, qty: 1}];
+  assert.equal((await post('/api/quote', { items: dayOrder, region: 'Metropolitana' })).status, 400);
+  for (const id of day) {
+    const response = await restock(id, 3);
+    assert.equal(response.status, 200);
+    assert.equal((await response.json()).stockMl, 3);
+  }
+  assert.equal((await loadCatalog()).packs.find(p => p.id === 'pack-nichos-dia').available, true);
+  const quote = await post('/api/quote', { items: dayOrder, region: 'Metropolitana' });
+  assert.equal(quote.status, 200);
+  assert.equal(quote.body.total, 41776);
+  assert.equal((await post('/api/quote', {
+    items: [...dayOrder, {perfumeId: day[0], ml: 3, qty: 1}], region: 'Metropolitana'
+  })).status, 400);
 });

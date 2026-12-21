@@ -63,6 +63,18 @@
 
   <section class="collection" id="coleccion">
     <h2 data-i18n="collection.title">La colección</h2>
+    <template id="catalogCard">
+      <article class="perfume-card">
+        <a class="perfume-card__imglink" tabindex="-1" aria-hidden="true">
+          <div class="perfume-card__image"><img alt="" loading="lazy" width="800" height="1000"></div>
+        </a>
+        <div class="perfume-card__body">
+          <p class="perfume-card__house"></p>
+          <h3 class="perfume-card__name"><a class="perfume-card__namelink"></a></h3>
+          <div class="perfume-card__decants"><ul class="decant-list"></ul></div>
+        </div>
+      </article>
+    </template>
     <div class="catalog-tools">
       <button type="button" id="toggleFilters" aria-expanded="false" aria-controls="catalogFilters">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 7h4m5 0h11M2 17h11m5 0h4"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>
@@ -590,7 +602,7 @@
         <span class="stat-label" data-i18n="stats.fragrances">fragancias en catálogo</span>
       </div>
       <div class="stat">
-        <span class="stat-number" data-count="8">0</span>
+        <span class="stat-number" data-count="houses">8</span>
         <span class="stat-label" data-i18n="stats.houses">casas de perfumería</span>
       </div>
       <div class="stat">

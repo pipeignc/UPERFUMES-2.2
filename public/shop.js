@@ -2,9 +2,9 @@
   'use strict';
   const money = n => '$' + n.toLocaleString('es-CL');
   const node = (tag, text, className) => { const n = document.createElement(tag); n.textContent = text; if (className) n.className=className; return n; };
-  const { shopText: t, localize, pf } = window.UPerfumes;
+  const { shopText: t, localize, pf, PERFUMES } = window.UPerfumes;
   const translated = (tag, render, className) => localize(node(tag, '', className), render);
-  const normalize = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\bjpg\b/g,'jean paul gaultier');
+  const normalize = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\btorino\s*(21|24)\b/g, 'torino $1').replace(/\bjpg\b/g,'jean paul gaultier');
   function similarity(source, other) {
     const familyTerms = p => normalize(p.i18n.es.family).split(/\s+/);
     const shared = (a, b) => a.filter(value => b.includes(value)).length;
@@ -45,7 +45,40 @@
     document.getElementById('relatedProducts').hidden = !selection.length;
   }
 
+  function addCatalogCards(grid, products) {
+    const template = document.getElementById('catalogCard');
+    const existing = new Set([...grid.querySelectorAll('[data-perfume]')].map(card => card.dataset.perfume));
+    for (const p of Object.values(products)) {
+      if (existing.has(p.id)) continue;
+      const card = template.content.firstElementChild.cloneNode(true);
+      card.dataset.perfume = p.id;
+      const href = '/producto.html?id=' + encodeURIComponent(p.id);
+      card.querySelector('.perfume-card__imglink').href = href;
+      card.querySelector('img').src = '/images/' + p.id + '.jpg';
+      card.querySelector('.perfume-card__house').textContent = p.house;
+      const name = card.querySelector('.perfume-card__namelink');
+      name.href = href;
+      name.append(p.name, node('span', p.badge, 'badge'));
+      const formats = card.querySelector('.decant-list');
+      for (const { ml } of p.formats) {
+        const row = document.createElement('li');
+        const button = node('button', '', 'decant-buy');
+        button.type = 'button';
+        button.dataset.perfume = p.id;
+        button.dataset.ml = ml;
+        button.append(node('span', ml + ' ml', 'decant-ml'), node('span', '', 'decant-price'));
+        row.append(button);
+        formats.append(row);
+      }
+      grid.append(card);
+      PERFUMES.push(p);
+    }
+    document.querySelector('[data-count="catalog"]').textContent = Object.keys(products).length;
+    document.querySelector('[data-count="houses"]').textContent = new Set(Object.values(products).map(p => p.house)).size;
+  }
+
   function initCatalog(grid, products) {
+    addCatalogCards(grid, products);
     const controls = document.getElementById('catalogSearch');
     const fields = controls.elements;
     const header = document.getElementById('headerSearch');
@@ -91,7 +124,7 @@
       card.querySelectorAll('.decant-buy').forEach(button => {
         const format = p.formats.find(f => f.ml === Number(button.dataset.ml));
         button.disabled = !format?.available;
-        localize(button.querySelector('.decant-price'), () => format?.available ? money(format.price) : t('sold'));
+        if (format) button.querySelector('.decant-price').textContent = money(format.price);
       });
     }
 
@@ -189,9 +222,8 @@
         const photo = document.createElement('img');
         photo.className = 'pack-photo';
         photo.src = '/images/' + pack.id + '.png';
-        photo.alt = pack.items.slice(0, 2).map(item => item.name).join(' · ');
-        photo.width = 1536;
-        photo.height = 1024;
+        photo.alt = pack.items.map(item => item.name).join(' · ');
+        photo.loading = 'lazy';
         card.prepend(photo);
         const list=node('ul','');
         pack.items.forEach(item=>{const li=node('li','');const a=node('a',item.name+' · 3 ml'); a.href='/producto.html?id='+item.perfumeId;li.append(a);list.append(li);});card.append(list);

@@ -39,7 +39,8 @@ router.post('/recommendations', async (req, res) => {
       const items = predicted.map(item => {
         const product = products.find(p => {
           const label = p.name.endsWith(p.badge) ? p.name : p.name + ' ' + p.badge;
-          return [label, p.house + ' ' + label].some(name => normalize(name) === normalize(item.name));
+          return [p.name, label, p.house + ' ' + p.name, p.house + ' ' + label]
+            .some(name => normalize(name) === normalize(item.name));
         });
         const card = product ? result(product, budget, product.summary) : { formats: [], available: false };
         return { ...card, name: item.name, modelPrice: item.price_clp, withinBudget: item.within_budget };

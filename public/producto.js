@@ -43,14 +43,6 @@
     if (code) code.textContent = "images/" + id + ".jpg";
   }
 
-  function metaFor(perfumeId) {
-    var s = site();
-    if (!s || !s.PERFUMES) return null;
-    return s.PERFUMES.filter(function (p) {
-      return p.id === perfumeId;
-    })[0] || null;
-  }
-
   function renderFormats() {
     var wrap = el("productFormats");
     wrap.innerHTML = VALID_ML.map(function (ml) {
@@ -60,7 +52,8 @@
         '<label class="format-option' + (checked ? " is-checked" : "") + '">' +
           '<input type="radio" name="ml" value="' + ml + '"' + (checked ? " checked" : "") + (available ? "" : " disabled") + ">" +
           '<span class="format-option__ml">' + ml + " ml</span>" +
-          '<span class="format-option__price">' + (available ? formatCLP(product.prices[ml]) : tr("shop.sold", "Agotado")) + "</span>" +
+          '<span class="format-option__price">' + formatCLP(product.prices[ml]) + "</span>" +
+          (available ? "" : '<small>' + tr("shop.sold", "Agotado") + "</small>") +
         "</label>"
       );
     }).join("");
@@ -96,7 +89,7 @@
     document.title = product.house + " " + product.name + " — UPerfumes";
     if (img) img.setAttribute("alt", tr("bottleAlt", "Frasco de ") + product.house + " " + product.name);
 
-    var meta = metaFor(id);
+    var meta = product.i18n ? product : null;
     var s = site();
     if (meta && s && s.pf) {
       var f = s.pf(meta);
@@ -127,7 +120,9 @@
         return;
       }
 
-      if (product.formats && !product.formats.some(f => f.ml === selectedMl && f.available)) selectedMl = product.formats.find(f => f.available)?.ml || 3;
+      if (product.available && product.formats && !product.formats.some(f => f.ml === selectedMl && f.available)) {
+        selectedMl = product.formats.find(f => f.available).ml;
+      }
       renderFormats();
       renderLocalized();
       updateTotals();

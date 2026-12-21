@@ -21,7 +21,7 @@
   .shop-pack-grid { grid-template-columns:1fr; }
 }
 .shop-packs h1 { margin:1rem 0; font:400 clamp(2rem,5vw,4rem) var(--serif); }
-.pack-photo { display:block; width:100%; height:auto; margin-bottom:1.25rem; }
+.pack-photo { display:block; width:100%; aspect-ratio:3 / 2; object-fit:cover; margin-bottom:1.25rem; }
 
 .related-products h2 { font: 400 clamp(2rem,4vw,3rem)/1.15 var(--serif); margin-bottom: 1.5rem; }
 .related-card p { color: var(--ink-soft); }

@@ -2,15 +2,17 @@ const inventory = require('./inventory');
 const fs = require('node:fs');
 const path = require('node:path');
 const profiles = require('../data/profiles.json');
-const normalize = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\bjpg\b/g, 'jean paul gaultier').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+const normalize = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\btorino\s*(21|24)\b/g, 'torino $1').replace(/\bjpg\b/g, 'jean paul gaultier').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
 function settings() {
   return JSON.parse(fs.readFileSync(process.env.COMMERCE_CONFIG_PATH || path.join(__dirname, '../data/commerce.json'), 'utf8'));
 }
 const packDefinitions = [
   { id: 'pack-frescos', name: 'Frescos para diario', ids: ['dior-sauvage-edt', 'mancera-cedrat-boise', 'jpg-le-beau-le-parfum'] },
-  { id: 'pack-dulces', name: 'Dulces para la noche', ids: ['jpg-le-male-elixir', 'invictus-victory-elixir', 'french-avenue-liquid-brun'] }
+  { id: 'pack-dulces', name: 'Dulces para la noche', ids: ['jpg-le-male-elixir', 'invictus-victory-elixir', 'french-avenue-liquid-brun'] },
+  { id: 'pack-nichos-dia', name: 'Nichos para el día', ids: ['xerjoff-torino-21', 'parfums-de-marly-sedley', 'mancera-french-riviera'] },
+  { id: 'pack-nichos-noche', name: 'Nichos para la noche', ids: ['parfums-de-marly-althair', 'xerjoff-naxos', 'mancera-amore-caffe'] }
 ];
-function enrich(id, product) {
+function enrich(id, { initialStockMl, ...product }) {
   const config = settings();
   const meta = profiles[id] || {};
   const text = normalize(meta.i18n?.es?.desc);
@@ -20,8 +22,8 @@ function enrich(id, product) {
   if (/cedro|madera|vetiver/.test(text)) profilesList.push('amaderado');
   const stockMl = inventory.availableMl(id);
   const formats = Object.entries(product.prices).map(([ml, price]) => ({ ml: Number(ml), price, available: stockMl >= Number(ml) && !(config.unavailableFormats[id] || []).includes(Number(ml)) }));
-  return { ...product, id, ...meta, profiles: profilesList, stockMl, formats, available: formats.some(f => f.available),
-    summary: meta.i18n?.es?.desc, intensity: ['Elixir','Extradose','EDP Intense'].includes(product.badge) ? 'Alta (orientativa)' : 'Media a alta (orientativa)',
+  return { ...product, id, ...meta, profiles: meta.profiles ?? profilesList, stockMl, formats, available: formats.some(f => f.available),
+    summary: meta.i18n?.es?.desc, intensity: ['Elixir','Extradose','EDP Intense','Parfum'].includes(product.badge) ? 'Alta (orientativa)' : 'Media a alta (orientativa)',
     decantImage: config.decantImages[id] || null };
 }
 function packs(catalog) {

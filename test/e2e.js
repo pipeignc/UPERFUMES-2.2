@@ -96,8 +96,8 @@ function submit(dom) { $(dom, "#orderForm").dispatchEvent(new dom.window.Event("
   ok($(dom, ".hub-menu-toggle").getAttribute("aria-expanded") === "false", "Escape cierra el HUB");
   ok(!!$(dom, "#pageHub #cartToggle"), "el botón del carrito está dentro del HUB");
   ok(!!$(dom, "#cartDrawer"), "existe el panel lateral del carrito");
-  ok($$(dom, ".perfume-card__imglink").length === 12, "12 fotos enlazan a su ficha");
-  ok($$(dom, ".perfume-card__namelink").length === 12, "12 nombres enlazan a su ficha");
+  ok(await waitFor(() => $$(dom, "#perfumeGrid .perfume-card__imglink").length === 28), "28 fotos enlazan a su ficha");
+  ok($$(dom, "#perfumeGrid .perfume-card__namelink").length === 28, "28 nombres enlazan a su ficha");
   ok($(dom, '.perfume-card__imglink[href="producto.html?id=dior-sauvage-edt"]'), "el enlace apunta a producto.html?id=...");
   ok(!!dom.window.UPerfumes && !!dom.window.UPCart, "UPerfumes y UPCart disponibles");
 

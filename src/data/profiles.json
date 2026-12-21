@@ -493,5 +493,730 @@
         }
       }
     }
+  },
+  "parfums-de-marly-althair": {
+    "relatedPack": "pack-nichos-noche",
+    "family": "gourmand",
+    "occasions": [
+      "noche",
+      "cita",
+      "formal"
+    ],
+    "climates": [
+      "frio",
+      "templado"
+    ],
+    "profiles": [
+      "dulce"
+    ],
+    "budget": "alto",
+    "i18n": {
+      "es": {
+        "family": "Ámbar gourmand",
+        "desc": "Vainilla cremosa, canela y praliné, con un fondo de almizcle.",
+        "notes": {
+          "top": "bergamota, flor de azahar, canela, cardamomo",
+          "heart": "vainilla bourbon, elemí",
+          "base": "praliné, guayaco, ambroxán, almizcle"
+        }
+      },
+      "en": {
+        "family": "Amber gourmand",
+        "desc": "Creamy vanilla, cinnamon and praline with a musky drydown.",
+        "notes": {
+          "top": "bergamot, orange blossom, cinnamon, cardamom",
+          "heart": "bourbon vanilla, elemi",
+          "base": "praline, guaiac wood, ambroxan, musk"
+        }
+      },
+      "pt": {
+        "family": "Âmbar gourmand",
+        "desc": "Baunilha cremosa, canela e praliné sobre um fundo almiscarado.",
+        "notes": {
+          "top": "bergamota, flor de laranjeira, canela, cardamomo",
+          "heart": "baunilha bourbon, elemi",
+          "base": "praliné, guáiaco, ambroxan, almíscar"
+        }
+      }
+    }
+  },
+  "parfums-de-marly-layton": {
+    "family": "oriental",
+    "occasions": [
+      "noche",
+      "cita",
+      "formal"
+    ],
+    "climates": [
+      "frio",
+      "templado"
+    ],
+    "profiles": [
+      "dulce",
+      "amaderado"
+    ],
+    "budget": "alto",
+    "i18n": {
+      "es": {
+        "family": "Ámbar especiado",
+        "desc": "Manzana y lavanda brillantes sobre vainilla y maderas especiadas.",
+        "notes": {
+          "top": "manzana, bergamota, lavanda",
+          "heart": "jazmín, violeta, geranio",
+          "base": "vainilla, cardamomo, sándalo, pachulí"
+        }
+      },
+      "en": {
+        "family": "Spicy amber",
+        "desc": "Bright apple and lavender over vanilla and spiced woods.",
+        "notes": {
+          "top": "apple, bergamot, lavender",
+          "heart": "jasmine, violet, geranium",
+          "base": "vanilla, cardamom, sandalwood, patchouli"
+        }
+      },
+      "pt": {
+        "family": "Âmbar especiado",
+        "desc": "Maçã e lavanda sobre baunilha e madeiras especiadas.",
+        "notes": {
+          "top": "maçã, bergamota, lavanda",
+          "heart": "jasmim, violeta, gerânio",
+          "base": "baunilha, cardamomo, sândalo, patchouli"
+        }
+      }
+    }
+  },
+  "parfums-de-marly-percival": {
+    "family": "aromatico",
+    "occasions": [
+      "diario",
+      "oficina"
+    ],
+    "climates": [
+      "calido",
+      "templado"
+    ],
+    "profiles": [
+      "fresco"
+    ],
+    "budget": "alto",
+    "i18n": {
+      "es": {
+        "family": "Aromática cítrica",
+        "desc": "Mandarina y bergamota con lavanda y un fondo limpio de almizcle.",
+        "notes": {
+          "top": "bergamota, mandarina, lavanda",
+          "heart": "jazmín, violeta, cilantro",
+          "base": "almizcle, ambroxán, maderas"
+        }
+      },
+      "en": {
+        "family": "Citrus aromatic",
+        "desc": "Mandarin and bergamot with lavender and a clean musk drydown.",
+        "notes": {
+          "top": "bergamot, mandarin, lavender",
+          "heart": "jasmine, violet, coriander",
+          "base": "musk, ambroxan, woods"
+        }
+      },
+      "pt": {
+        "family": "Cítrica aromática",
+        "desc": "Mandarina e bergamota com lavanda e um fundo límpido de almíscar.",
+        "notes": {
+          "top": "bergamota, mandarina, lavanda",
+          "heart": "jasmim, violeta, coentro",
+          "base": "almíscar, ambroxan, madeiras"
+        }
+      }
+    }
+  },
+  "parfums-de-marly-sedley": {
+    "relatedPack": "pack-nichos-dia",
+    "family": "aromatico",
+    "occasions": [
+      "diario",
+      "oficina"
+    ],
+    "climates": [
+      "calido",
+      "templado"
+    ],
+    "profiles": [
+      "fresco",
+      "amaderado"
+    ],
+    "budget": "alto",
+    "i18n": {
+      "es": {
+        "family": "Aromática fresca",
+        "desc": "Menta y limón de salida, con romero, lavanda y un fondo amaderado.",
+        "notes": {
+          "top": "limón, bergamota, menta",
+          "heart": "lavanda, romero, geranio",
+          "base": "ambroxán, cedro, vetiver"
+        }
+      },
+      "en": {
+        "family": "Fresh aromatic",
+        "desc": "Mint and lemon open into rosemary, lavender and a woody drydown.",
+        "notes": {
+          "top": "lemon, bergamot, mint",
+          "heart": "lavender, rosemary, geranium",
+          "base": "ambroxan, cedar, vetiver"
+        }
+      },
+      "pt": {
+        "family": "Aromática fresca",
+        "desc": "Menta e limão na abertura, com alecrim, lavanda e fundo amadeirado.",
+        "notes": {
+          "top": "limão, bergamota, menta",
+          "heart": "lavanda, alecrim, gerânio",
+          "base": "ambroxan, cedro, vetiver"
+        }
+      }
+    }
+  },
+  "parfums-de-marly-greenley": {
+    "family": "citrico",
+    "occasions": [
+      "diario",
+      "oficina"
+    ],
+    "climates": [
+      "calido",
+      "templado"
+    ],
+    "profiles": [
+      "fresco",
+      "amaderado"
+    ],
+    "budget": "alto",
+    "i18n": {
+      "es": {
+        "family": "Cítrica amaderada",
+        "desc": "Manzana verde crujiente sobre cedro y musgo de roble.",
+        "notes": {
+          "top": "manzana verde, bergamota, mandarina",
+          "heart": "cedro, petitgrain, violeta",
+          "base": "musgo de roble, almizcle, madera de ámbar"
+        }
+      },
+      "en": {
+        "family": "Citrus woody",
+        "desc": "Crisp green apple over cedar and oakmoss.",
+        "notes": {
+          "top": "green apple, bergamot, mandarin",
+          "heart": "cedar, petitgrain, violet",
+          "base": "oakmoss, musk, amberwood"
+        }
+      },
+      "pt": {
+        "family": "Cítrica amadeirada",
+        "desc": "Maçã verde crocante sobre cedro e musgo de carvalho.",
+        "notes": {
+          "top": "maçã verde, bergamota, mandarina",
+          "heart": "cedro, petitgrain, violeta",
+          "base": "musgo de carvalho, almíscar, madeira ambarada"
+        }
+      }
+    }
+  },
+  "xerjoff-erba-pura": {
+    "family": "oriental",
+    "occasions": [
+      "diario",
+      "cita",
+      "noche"
+    ],
+    "climates": [
+      "calido",
+      "templado"
+    ],
+    "profiles": [
+      "fresco",
+      "dulce"
+    ],
+    "budget": "alto",
+    "i18n": {
+      "es": {
+        "family": "Frutal ambarada",
+        "desc": "Cítricos y fruta madura sobre un fondo de vainilla, ámbar y almizcle blanco.",
+        "notes": {
+          "top": "naranja, limón, bergamota",
+          "heart": "acorde de frutas",
+          "base": "vainilla, ámbar, almizcle blanco"
+        }
+      },
+      "en": {
+        "family": "Fruity amber",
+        "desc": "Citrus and ripe fruits over vanilla, amber and white musk.",
+        "notes": {
+          "top": "orange, lemon, bergamot",
+          "heart": "fruit accord",
+          "base": "vanilla, amber, white musk"
+        }
+      },
+      "pt": {
+        "family": "Frutada ambarada",
+        "desc": "Citrinos e fruta madura sobre baunilha, âmbar e almíscar branco.",
+        "notes": {
+          "top": "laranja, limão, bergamota",
+          "heart": "acorde de frutas",
+          "base": "baunilha, âmbar, almíscar branco"
+        }
+      }
+    }
+  },
+  "xerjoff-torino-21": {
+    "relatedPack": "pack-nichos-dia",
+    "family": "aromatico",
+    "occasions": [
+      "diario",
+      "oficina"
+    ],
+    "climates": [
+      "calido",
+      "templado"
+    ],
+    "profiles": [
+      "fresco"
+    ],
+    "budget": "alto",
+    "i18n": {
+      "es": {
+        "family": "Verde aromática",
+        "desc": "Menta, limón y hierbas verdes con un fondo suave de verbena y almizcle.",
+        "notes": {
+          "top": "menta, limón, albahaca, tomillo",
+          "heart": "grosella negra, romero, lavanda, jazmín",
+          "base": "verbena, almizcle"
+        }
+      },
+      "en": {
+        "family": "Green aromatic",
+        "desc": "Mint, lemon and green herbs over soft verbena and musk.",
+        "notes": {
+          "top": "mint, lemon, basil, thyme",
+          "heart": "blackcurrant, rosemary, lavender, jasmine",
+          "base": "verbena, musk"
+        }
+      },
+      "pt": {
+        "family": "Verde aromática",
+        "desc": "Menta, limão e ervas verdes sobre verbena e almíscar suaves.",
+        "notes": {
+          "top": "menta, limão, manjericão, tomilho",
+          "heart": "groselha-preta, alecrim, lavanda, jasmim",
+          "base": "verbena, almíscar"
+        }
+      }
+    }
+  },
+  "xerjoff-torino-24": {
+    "family": "floral",
+    "occasions": [
+      "diario",
+      "cita"
+    ],
+    "climates": [
+      "calido",
+      "templado"
+    ],
+    "profiles": [
+      "fresco",
+      "dulce",
+      "amaderado"
+    ],
+    "budget": "alto",
+    "i18n": {
+      "es": {
+        "family": "Frutal floral",
+        "desc": "Mango y mandarina con flor de azahar y un fondo de pachulí y musgo.",
+        "notes": {
+          "top": "mango, mandarina, ciruela, bergamota",
+          "heart": "flor de azahar, nenúfar, styrax",
+          "base": "pachulí, almizcle blanco, musgo"
+        }
+      },
+      "en": {
+        "family": "Fruity floral",
+        "desc": "Mango and mandarin with orange blossom over patchouli and moss.",
+        "notes": {
+          "top": "mango, mandarin, plum, bergamot",
+          "heart": "orange blossom, water lily, styrax",
+          "base": "patchouli, white musk, moss"
+        }
+      },
+      "pt": {
+        "family": "Frutada floral",
+        "desc": "Manga e mandarina com flor de laranjeira sobre patchouli e musgo.",
+        "notes": {
+          "top": "manga, mandarina, ameixa, bergamota",
+          "heart": "flor de laranjeira, nenúfar, estoraque",
+          "base": "patchouli, almíscar branco, musgo"
+        }
+      }
+    }
+  },
+  "xerjoff-naxos": {
+    "relatedPack": "pack-nichos-noche",
+    "family": "gourmand",
+    "occasions": [
+      "noche",
+      "cita",
+      "formal"
+    ],
+    "climates": [
+      "frio",
+      "templado"
+    ],
+    "profiles": [
+      "dulce"
+    ],
+    "budget": "alto",
+    "i18n": {
+      "es": {
+        "family": "Aromática gourmand",
+        "desc": "Lavanda luminosa y miel especiada sobre tabaco y vainilla.",
+        "notes": {
+          "top": "bergamota, limón, lavanda",
+          "heart": "miel, canela, jazmín, cachemira",
+          "base": "tabaco, vainilla, haba tonka"
+        }
+      },
+      "en": {
+        "family": "Aromatic gourmand",
+        "desc": "Bright lavender and spiced honey over tobacco and vanilla.",
+        "notes": {
+          "top": "bergamot, lemon, lavender",
+          "heart": "honey, cinnamon, jasmine, cashmeran",
+          "base": "tobacco, vanilla, tonka bean"
+        }
+      },
+      "pt": {
+        "family": "Aromática gourmand",
+        "desc": "Lavanda luminosa e mel especiado sobre tabaco e baunilha.",
+        "notes": {
+          "top": "bergamota, limão, lavanda",
+          "heart": "mel, canela, jasmim, cashmeran",
+          "base": "tabaco, baunilha, fava tonka"
+        }
+      }
+    }
+  },
+  "mancera-amore-caffe": {
+    "relatedPack": "pack-nichos-noche",
+    "family": "gourmand",
+    "occasions": [
+      "noche",
+      "cita"
+    ],
+    "climates": [
+      "frio",
+      "templado"
+    ],
+    "profiles": [
+      "dulce"
+    ],
+    "budget": "medio",
+    "i18n": {
+      "es": {
+        "family": "Gourmand de café",
+        "desc": "Café tostado con amaretto, vainilla y azúcar morena.",
+        "notes": {
+          "top": "café negro, amaretto",
+          "heart": "helado de vainilla, galleta",
+          "base": "vainilla, azúcar morena, ámbar gris"
+        }
+      },
+      "en": {
+        "family": "Coffee gourmand",
+        "desc": "Roasted coffee with amaretto, vanilla and brown sugar.",
+        "notes": {
+          "top": "black coffee, amaretto",
+          "heart": "vanilla ice cream, biscuit",
+          "base": "vanilla, brown sugar, ambergris"
+        }
+      },
+      "pt": {
+        "family": "Gourmand de café",
+        "desc": "Café torrado com amaretto, baunilha e açúcar mascavado.",
+        "notes": {
+          "top": "café preto, amaretto",
+          "heart": "gelado de baunilha, biscoito",
+          "base": "baunilha, açúcar mascavado, âmbar cinzento"
+        }
+      }
+    }
+  },
+  "mancera-french-riviera": {
+    "relatedPack": "pack-nichos-dia",
+    "family": "citrico",
+    "occasions": [
+      "diario",
+      "oficina"
+    ],
+    "climates": [
+      "calido",
+      "templado"
+    ],
+    "profiles": [
+      "fresco",
+      "amaderado"
+    ],
+    "budget": "medio",
+    "i18n": {
+      "es": {
+        "family": "Cítrica marina",
+        "desc": "Cítricos chispeantes con brisa marina y pino sobre almizcle.",
+        "notes": {
+          "top": "limón, naranja, mandarina, jengibre",
+          "heart": "acorde marino, pino, vetiver, mimosa",
+          "base": "sal marina, almizcle blanco, ámbar"
+        }
+      },
+      "en": {
+        "family": "Marine citrus",
+        "desc": "Sparkling citrus, sea air and pine over musk.",
+        "notes": {
+          "top": "lemon, orange, mandarin, ginger",
+          "heart": "marine accord, pine, vetiver, mimosa",
+          "base": "sea salt, white musk, amber"
+        }
+      },
+      "pt": {
+        "family": "Cítrica marinha",
+        "desc": "Citrinos cintilantes com brisa do mar e pinho sobre almíscar.",
+        "notes": {
+          "top": "limão, laranja, mandarina, gengibre",
+          "heart": "acorde marinho, pinho, vetiver, mimosa",
+          "base": "sal marinho, almíscar branco, âmbar"
+        }
+      }
+    }
+  },
+  "mancera-instant-crush": {
+    "family": "oriental",
+    "occasions": [
+      "cita",
+      "noche",
+      "formal"
+    ],
+    "climates": [
+      "frio",
+      "templado"
+    ],
+    "profiles": [
+      "dulce",
+      "amaderado"
+    ],
+    "budget": "medio",
+    "i18n": {
+      "es": {
+        "family": "Ámbar floral",
+        "desc": "Azafrán y rosa sobre ámbar, vainilla y sándalo.",
+        "notes": {
+          "top": "azafrán, jengibre, cítricos",
+          "heart": "rosa, jazmín, ámbar, pachulí",
+          "base": "sándalo, vainilla, musgo de roble, almizcle"
+        }
+      },
+      "en": {
+        "family": "Floral amber",
+        "desc": "Saffron and rose over amber, vanilla and sandalwood.",
+        "notes": {
+          "top": "saffron, ginger, citrus",
+          "heart": "rose, jasmine, amber, patchouli",
+          "base": "sandalwood, vanilla, oakmoss, musk"
+        }
+      },
+      "pt": {
+        "family": "Âmbar floral",
+        "desc": "Açafrão e rosa sobre âmbar, baunilha e sândalo.",
+        "notes": {
+          "top": "açafrão, gengibre, citrinos",
+          "heart": "rosa, jasmim, âmbar, patchouli",
+          "base": "sândalo, baunilha, musgo de carvalho, almíscar"
+        }
+      }
+    }
+  },
+  "mancera-red-tobacco": {
+    "family": "amaderado",
+    "occasions": [
+      "noche",
+      "formal"
+    ],
+    "climates": [
+      "frio",
+      "templado"
+    ],
+    "profiles": [
+      "amaderado",
+      "dulce"
+    ],
+    "budget": "medio",
+    "i18n": {
+      "es": {
+        "family": "Amaderada especiada",
+        "desc": "Tabaco oscuro con canela, oud y un fondo cálido de vainilla.",
+        "notes": {
+          "top": "canela, oud, azafrán, incienso",
+          "heart": "pachulí, jazmín",
+          "base": "tabaco, vainilla, ámbar, sándalo, vetiver"
+        }
+      },
+      "en": {
+        "family": "Spicy woody",
+        "desc": "Dark tobacco with cinnamon, oud and a warm vanilla drydown.",
+        "notes": {
+          "top": "cinnamon, oud, saffron, incense",
+          "heart": "patchouli, jasmine",
+          "base": "tobacco, vanilla, amber, sandalwood, vetiver"
+        }
+      },
+      "pt": {
+        "family": "Amadeirada especiada",
+        "desc": "Tabaco escuro com canela, oud e um fundo quente de baunilha.",
+        "notes": {
+          "top": "canela, oud, açafrão, incenso",
+          "heart": "patchouli, jasmim",
+          "base": "tabaco, baunilha, âmbar, sândalo, vetiver"
+        }
+      }
+    }
+  },
+  "armani-acqua-di-gio-profondo-parfum": {
+    "family": "aromatico",
+    "occasions": [
+      "diario",
+      "oficina"
+    ],
+    "climates": [
+      "calido",
+      "templado"
+    ],
+    "profiles": [
+      "fresco",
+      "amaderado"
+    ],
+    "budget": "medio",
+    "i18n": {
+      "es": {
+        "family": "Aromática marina",
+        "desc": "Un acorde marino con cítricos y un fondo mineral de pachulí y cistus.",
+        "notes": {
+          "top": "notas marinas, mandarina verde",
+          "heart": "mimosa",
+          "base": "pachulí, cistus"
+        }
+      },
+      "en": {
+        "family": "Marine aromatic",
+        "desc": "A marine accord with citrus and a mineral patchouli and cistus drydown.",
+        "notes": {
+          "top": "marine notes, green mandarin",
+          "heart": "mimosa",
+          "base": "patchouli, cistus"
+        }
+      },
+      "pt": {
+        "family": "Aromática marinha",
+        "desc": "Acorde marinho com citrinos e um fundo mineral de patchouli e cisto.",
+        "notes": {
+          "top": "notas marinhas, mandarina verde",
+          "heart": "mimosa",
+          "base": "patchouli, cisto"
+        }
+      }
+    }
+  },
+  "armani-stronger-with-you-intensely": {
+    "family": "gourmand",
+    "occasions": [
+      "noche",
+      "cita"
+    ],
+    "climates": [
+      "frio",
+      "templado"
+    ],
+    "profiles": [
+      "dulce"
+    ],
+    "budget": "medio",
+    "i18n": {
+      "es": {
+        "family": "Ámbar gourmand",
+        "desc": "Toffee y canela sobre una base de vainilla, ámbar y tonka.",
+        "notes": {
+          "top": "pimienta rosa, enebro, violeta",
+          "heart": "toffee, canela, lavanda, salvia",
+          "base": "vainilla, haba tonka, ámbar, ante"
+        }
+      },
+      "en": {
+        "family": "Amber gourmand",
+        "desc": "Toffee and cinnamon over vanilla, amber and tonka.",
+        "notes": {
+          "top": "pink pepper, juniper, violet",
+          "heart": "toffee, cinnamon, lavender, sage",
+          "base": "vanilla, tonka bean, amber, suede"
+        }
+      },
+      "pt": {
+        "family": "Âmbar gourmand",
+        "desc": "Caramelo e canela sobre baunilha, âmbar e fava tonka.",
+        "notes": {
+          "top": "pimenta rosa, zimbro, violeta",
+          "heart": "caramelo, canela, lavanda, salva",
+          "base": "baunilha, fava tonka, âmbar, camurça"
+        }
+      }
+    }
+  },
+  "armani-stronger-with-you-powerfully": {
+    "family": "gourmand",
+    "occasions": [
+      "noche",
+      "cita"
+    ],
+    "climates": [
+      "frio",
+      "templado"
+    ],
+    "profiles": [
+      "dulce"
+    ],
+    "budget": "medio",
+    "i18n": {
+      "es": {
+        "family": "Ámbar gourmand",
+        "desc": "Cereza y lavanda sobre una base cálida de vainilla y maderas.",
+        "notes": {
+          "top": "cereza",
+          "heart": "lavanda",
+          "base": "vainilla, maderas"
+        }
+      },
+      "en": {
+        "family": "Amber gourmand",
+        "desc": "Cherry and lavender over a warm vanilla and wood base.",
+        "notes": {
+          "top": "cherry",
+          "heart": "lavender",
+          "base": "vanilla, woods"
+        }
+      },
+      "pt": {
+        "family": "Âmbar gourmand",
+        "desc": "Cereja e lavanda sobre um fundo quente de baunilha e madeiras.",
+        "notes": {
+          "top": "cereja",
+          "heart": "lavanda",
+          "base": "baunilha, madeiras"
+        }
+      }
+    }
   }
 }

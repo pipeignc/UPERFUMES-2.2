@@ -129,12 +129,10 @@
   /* ---------------------------------------------------------------------
      6. Contador animado de las cifras de la colección
      --------------------------------------------------------------------- */
-  var statNumbers = document.querySelectorAll(".stat-number");
+  var statNumbers = document.querySelectorAll('.stat-number:not([data-count="catalog"], [data-count="houses"])');
 
   function animateCount(el) {
-    var target = el.dataset.count === "catalog"
-      ? document.querySelectorAll("#perfumeGrid .perfume-card[data-perfume]").length
-      : Number(el.dataset.count);
+    var target = Number(el.dataset.count);
 
     if (prefersReducedMotion) {
       el.textContent = target;
@@ -584,6 +582,8 @@
       "shop.backShop": "← Volver a la tienda",
       "shop.pack-frescos": "Frescos para diario",
       "shop.pack-dulces": "Dulces para la noche",
+      "shop.pack-nichos-dia": "Nichos para el día",
+      "shop.pack-nichos-noche": "Nichos para la noche",
       "shop.save": "Ahorras {0}. Despacho calculado al pagar.",
       "shop.addPack": "Agregar pack al carrito",
       "shop.soldPack": "Pack agotado",
@@ -700,7 +700,7 @@
       "stats.ariaLabel": "La colección en cifras", "stats.fragrances": "fragancias en catálogo",
       "stats.houses": "casas de perfumería", "stats.families": "familias olfativas",
       "collection.title": "La colección",
-      "collection.subtitle": "Doce fragancias masculinas de alta concentración. Filtra por familia olfativa para encontrar el perfil que buscas.",
+      "collection.subtitle": "Explora fragancias de nicho y de diseñador por familia olfativa.",
       "collection.filterAriaLabel": "Filtrar por familia olfativa",
       "collection.filters.todos": "Todos", "collection.filters.citrico": "Cítrico", "collection.filters.aromatico": "Aromático",
       "collection.filters.amaderado": "Amaderado", "collection.filters.floral": "Floral", "collection.filters.oriental": "Oriental", "collection.filters.gourmand": "Gourmand",
@@ -909,6 +909,8 @@
       "shop.backShop": "← Back to the shop",
       "shop.pack-frescos": "Fresh everyday scents",
       "shop.pack-dulces": "Sweet evening scents",
+      "shop.pack-nichos-dia": "Niche fragrances for daytime",
+      "shop.pack-nichos-noche": "Niche fragrances for nighttime",
       "shop.save": "You save {0}. Shipping calculated at checkout.",
       "shop.addPack": "Add set to cart",
       "shop.soldPack": "Set sold out",
@@ -919,7 +921,7 @@
       "shop.strength": "Intensity: {0}. It varies with your skin and how much you apply.",
       "shop.ideal": "Best for: {0}.",
       "shop.photo": "Decant presentation. Choose a size above.",
-      "shop.reference": "The main image shows the original bottle. You receive a decant in your chosen size. A sample photo is not yet available.",
+      "shop.reference": "The main image is a visual reference for the fragrance. You receive a decant in your chosen size. A sample photo is not yet available.",
       "shop.from": "From {0} · 3 ml · {1}",
       "shop.available": "Available",
       "shop.sold": "Sold out",
@@ -1025,7 +1027,7 @@
       "stats.ariaLabel": "The collection in numbers", "stats.fragrances": "fragrances in the catalog",
       "stats.houses": "perfume houses", "stats.families": "olfactory families",
       "collection.title": "The collection",
-      "collection.subtitle": "Twelve high-concentration masculine fragrances. Filter by olfactory family to find the profile you're after.",
+      "collection.subtitle": "Explore niche and designer fragrances. Filter by olfactory family to find the profile you're after.",
       "collection.filterAriaLabel": "Filter by olfactory family",
       "collection.filters.todos": "All", "collection.filters.citrico": "Citrus", "collection.filters.aromatico": "Aromatic",
       "collection.filters.amaderado": "Woody", "collection.filters.floral": "Floral", "collection.filters.oriental": "Oriental", "collection.filters.gourmand": "Gourmand",
@@ -1234,6 +1236,8 @@
       "shop.backShop": "← Voltar à loja",
       "shop.pack-frescos": "Frescos para o dia a dia",
       "shop.pack-dulces": "Doces para a noite",
+      "shop.pack-nichos-dia": "Fragrâncias de nicho para o dia",
+      "shop.pack-nichos-noche": "Fragrâncias de nicho para a noite",
       "shop.save": "Poupa {0}. Portes calculados no pagamento.",
       "shop.addPack": "Adicionar pack ao carrinho",
       "shop.soldPack": "Pack esgotado",
@@ -1350,7 +1354,7 @@
       "stats.ariaLabel": "A coleção em números", "stats.fragrances": "fragrâncias no catálogo",
       "stats.houses": "casas de perfumaria", "stats.families": "famílias olfativas",
       "collection.title": "A coleção",
-      "collection.subtitle": "Doze fragrâncias masculinas de alta concentração. Filtra por família olfativa para encontrar o perfil que procuras.",
+      "collection.subtitle": "Explora fragrâncias de nicho e de designer. Filtra por família olfativa para encontrar o perfil que procuras.",
       "collection.filterAriaLabel": "Filtrar por família olfativa",
       "collection.filters.todos": "Todas", "collection.filters.citrico": "Cítrica", "collection.filters.aromatico": "Aromática",
       "collection.filters.amaderado": "Amadeirada", "collection.filters.floral": "Floral", "collection.filters.oriental": "Oriental", "collection.filters.gourmand": "Gourmand",
@@ -1541,7 +1545,7 @@
         matched.push(fieldLabel("climate", finderState.climate));
       }
       if (finderState.age) {
-        var aScore = ageScore(finderState.age, p.ageMin, p.ageMax);
+        var aScore = ageScore(finderState.age, p.ageMin ?? 18, p.ageMax ?? 99);
         score += aScore;
         if (aScore >= 2) matched.push(fieldLabel("age", finderState.age));
       }
@@ -1581,9 +1585,10 @@
           '<div class="perfume-card__decants">' +
             '<p class="decants-label">' + t("collection.decantsLabel") + "</p>" +
             '<ul class="decant-list">' +
-              '<li><button type="button" class="decant-buy" data-perfume="' + p.id + '" data-ml="3"><span class="decant-ml">3 ml</span><span class="decant-price">' + formatCLP(p.prices[3]) + '</span></button></li>' +
-              '<li><button type="button" class="decant-buy" data-perfume="' + p.id + '" data-ml="5"><span class="decant-ml">5 ml</span><span class="decant-price">' + formatCLP(p.prices[5]) + '</span></button></li>' +
-              '<li><button type="button" class="decant-buy" data-perfume="' + p.id + '" data-ml="10"><span class="decant-ml">10 ml</span><span class="decant-price">' + formatCLP(p.prices[10]) + '</span></button></li>' +
+              [3, 5, 10].filter(ml => !p.formats || p.formats.some(f => f.ml === ml && f.available))
+                .map(ml => '<li><button type="button" class="decant-buy" data-perfume="' + p.id + '" data-ml="' + ml +
+                  '"><span class="decant-ml">' + ml + ' ml</span><span class="decant-price">' +
+                  formatCLP(p.prices[ml]) + '</span></button></li>').join("") +
             "</ul>" +
           "</div>" +
           '<p class="perfume-card__notes"><strong>' + t("collection.notesTop") + "</strong> " + f.notes.top +
@@ -1595,7 +1600,7 @@
     }
 
     function renderResults() {
-      var ranked = PERFUMES.map(scorePerfume).sort(function (a, b) {
+      var ranked = PERFUMES.filter(p => p.available !== false).map(scorePerfume).sort(function (a, b) {
         return b.score - a.score;
       });
       var top3 = ranked.slice(0, 3);
@@ -1662,8 +1667,9 @@
   function buildBuyFormats(perfume, selectedMl) {
     return [3, 5, 10].map(function (ml) {
       var checked = ml === selectedMl;
+      var disabled = perfume.formats?.some(format => format.ml === ml && !format.available);
       return (
-        '<button type="button" class="filter-chip" role="radio" aria-checked="' + checked + '" data-ml="' + ml + '">' +
+        '<button type="button" class="filter-chip" role="radio" aria-checked="' + checked + '" data-ml="' + ml + '"' + (disabled ? ' disabled' : '') + '>' +
           ml + " ml · " + formatCLP(perfume.prices[ml]) +
         "</button>"
       );
@@ -1756,7 +1762,7 @@
 
   function openBuy(perfumeId, ml) {
     var perfume = PERFUMES.filter(function (p) { return p.id === perfumeId; })[0];
-    if (!perfume || !buyPanel) return;
+    if (!perfume || !buyPanel || perfume.formats?.some(format => format.ml === ml && !format.available)) return;
 
     renderBuyPanel(perfume, ml);
 
@@ -1766,7 +1772,7 @@
 
   document.body.addEventListener("click", function (e) {
     var btn = e.target.closest(".decant-buy");
-    if (!btn) return;
+    if (!btn || btn.disabled) return;
     openBuy(btn.getAttribute("data-perfume"), Number(btn.getAttribute("data-ml")));
   });
 
