@@ -18,6 +18,9 @@ db.exec(`
   CREATE TABLE IF NOT EXISTS inventory.perfumes (
     id TEXT PRIMARY KEY, ml INTEGER NOT NULL CHECK (ml >= 0)
   );
+  CREATE TABLE IF NOT EXISTS inventory.stock_adjustments (
+    id TEXT PRIMARY KEY
+  );
   CREATE TABLE IF NOT EXISTS inventory.allocations (
     buy_order TEXT NOT NULL, perfume_id TEXT NOT NULL REFERENCES perfumes(id),
     ml INTEGER NOT NULL CHECK (ml > 0), PRIMARY KEY (buy_order, perfume_id)

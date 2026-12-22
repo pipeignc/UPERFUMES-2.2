@@ -187,8 +187,9 @@ test('el panel privado protege la página y entrega el inventario con credencial
     newHouses.includes(p.house) || (p.house === 'Mancera' && p.id !== 'mancera-cedrat-boise'));
   assert.equal(additions.length, 16);
   for (const product of additions) {
-    assert.equal(product.stockMl, 0);
-    assert.equal(product.available, false);
+    const isAmoreCaffe = product.id === 'mancera-amore-caffe';
+    assert.equal(product.stockMl, isAmoreCaffe ? 120 : 0);
+    assert.equal(product.available, isAmoreCaffe);
     const prices = ['Parfums de Marly', 'Xerjoff'].includes(product.house)
       ? {3: 19490, 5: 25490, 10: 46490}
       : {3: 6990, 5: 11490, 10: 19990};

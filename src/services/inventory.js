@@ -2,9 +2,17 @@ const db = require('../db');
 const { CATALOG } = require('../data/catalog');
 
 const seed = db.prepare('INSERT OR IGNORE INTO inventory.perfumes (id, ml) VALUES (?, ?)');
+const recordAdjustment = db.prepare('INSERT OR IGNORE INTO inventory.stock_adjustments (id) VALUES (?)');
+const setStock = db.prepare('UPDATE inventory.perfumes SET ml = ? WHERE id = ?');
 db.transaction(() => {
   for (const [id, product] of Object.entries(CATALOG)) seed.run(id, product.initialStockMl ?? 100);
-})();
+
+  // Registra el ajuste junto con sus cambios para respetar las ventas y reposiciones posteriores.
+  if (recordAdjustment.run('stock-mancera-amore-caffe-120-cedrat-boise-100').changes) {
+    setStock.run(120, 'mancera-amore-caffe');
+    setStock.run(100, 'mancera-cedrat-boise');
+  }
+}).immediate();
 
 const balance = db.prepare('SELECT ml FROM inventory.perfumes WHERE id = ?');
 const debit = db.prepare('UPDATE inventory.perfumes SET ml = ml - ? WHERE id = ? AND ml >= ?');

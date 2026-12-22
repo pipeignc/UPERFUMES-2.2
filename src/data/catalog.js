@@ -43,7 +43,7 @@ const CATALOG = {
   },
   "mancera-cedrat-boise": {
     house: "Mancera", name: "Cedrat Boise", badge: "EDP",
-    prices: CEDRAT_BOISE_PRICES
+    prices: CEDRAT_BOISE_PRICES, initialStockMl: 100
   },
   "mykonos-inferno": {
     house: "Mykonos", name: "Inferno", badge: "",
@@ -99,7 +99,7 @@ const CATALOG = {
   },
   "mancera-amore-caffe": {
     house: "Mancera", name: "Amore Caffè", badge: "EDP",
-    prices: CEDRAT_BOISE_PRICES, initialStockMl: 0
+    prices: CEDRAT_BOISE_PRICES, initialStockMl: 120
   },
   "mancera-french-riviera": {
     house: "Mancera", name: "French Riviera", badge: "EDP",
