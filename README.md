@@ -230,32 +230,17 @@ Esto no es un sitio estático: necesita un proceso de Node corriendo
   no lo lleva consigo, incluso cuando inicia sesión.
 
 
-## Asesor integrado: recomendador ML, chat y comparador
+## Recomendador de fragancias
 
-Desde la raíz de este repositorio (donde está `package.json`):
+Al entrar a la portada se ofrece una guía en cuatro pasos una vez por pestaña.
+El enlace «Encuentra tu fragancia» permite volver a abrirla. El formulario de
+la página y la ventana ordenan el catálogo completo por ocasión, clima, edad y
+presupuesto. Los resultados incluyen agotados, con compra habilitada solo para
+los formatos disponibles. Si las tres sugerencias están agotadas, se pueden ver
+alternativas en stock con el mismo perfil. Las respuestas se mantienen en
+memoria durante la visita.
 
-```bash
-npm ci
-bash scripts/setup-python.sh
-```
-
-El setup requiere Python 3.12, instala las dependencias en `.venv` y entrena el
-modelo con el dataset incluido. Inicia ambos procesos en terminales separadas:
-
-```bash
-npm run python:dev
-# En otra terminal, desde la misma carpeta:
-npm run dev
-```
-
-La tienda muestra los tres accesos arriba a la derecha y en el HUB. La página
-`/asesor.html` comparte colores, modo claro/oscuro, carrito y navegación con
-la tienda. Incluye enlaces para volver y entrar al catálogo. El recomendador
-original sigue disponible en la portada. Más detalles en
-[FUNCIONALIDADES_PYTHON.md](docs/FUNCIONALIDADES_PYTHON.md).
-
-Validación: `npm test`, `npm run test:python` y `npm run test:python-ui`.
-Las mejoras de compra se validan con `npm run test:commerce`.
+Ejecuta `npm test`, `npm run test:commerce` y `npm run test:security`.
 Las pruebas utilizan bases temporales y pagos simulados. Para desarrollo sin
 abrir la base de pedidos incluida, configura `DATABASE_PATH` con una ruta local
 separada, por ejemplo `./data/cloud-dev/uperfumes.sqlite`.
@@ -271,21 +256,7 @@ El checkout exige elegir región y revisar el total; el servidor recalcula produ
 y envío antes de Webpay o transferencia. Tarifas aprobadas: RM $5.000; Coquimbo
 a Los Lagos, salvo RM, $10.000; otras regiones, $15.000.
 
-El chat y el comparador usan los precios y tamaños del catálogo de Express.
-El recomendador mantiene el Random Forest y ofrece alternativas disponibles
-según perfil cuando sus sugerencias no corresponden al catálogo. Sin Python,
-continúa con reglas del catálogo e indica ese modo en los resultados.
-
-En Windows PowerShell, la instalación y el servicio Python se ejecutan así:
-
-```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
-.\.venv\Scripts\python.exe -m python_service.imperative --csv python_service\data\DATASET_PROTOTIPO.csv
-.\.venv\Scripts\python.exe -m uvicorn python_service.app:app --host 127.0.0.1 --port 8000
-```
-
-En otra terminal, dentro del mismo proyecto:
+Para iniciar la tienda en Windows PowerShell con una base de desarrollo ejecuta
 
 ```powershell
 $env:DATABASE_PATH = './data/cloud-dev/uperfumes.sqlite'

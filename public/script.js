@@ -174,7 +174,7 @@
     }
   }
 
-  // Fichas iniciales para traducir el HTML estático y el asesor. La tienda
+  // Fichas iniciales para traducir el HTML estático. La tienda
   // carga los perfiles completos, precios y formatos desde /api/catalog.
   var PERFUMES = [
     {
@@ -417,13 +417,6 @@
       "shop.results": "{0} de {1} fragancias",
       "shop.calculating": "Calculando total…",
       "shop.shippingError": "No pudimos calcular el despacho. Revisa tu región y vuelve a intentar.",
-      "shop.you": "Tú",
-      "shop.source": "Fuente",
-      "shop.catalog": "Catálogo de UPERFUMES",
-      "shop.looking": "Consultando la base de conocimiento local…",
-      "shop.qPrice": "¿Cuánto cuesta Sauvage?",
-      "shop.qChoose": "¿Cómo funciona el recomendador?",
-      "shop.qPay": "¿Qué métodos de pago hay?",
       "shop.region": "Región de despacho",
       "shop.regionSelect": "Selecciona tu región",
       "shop.regionHelp": "Selecciona tu región para conocer el total con despacho.",
@@ -537,84 +530,29 @@
       "shop.sold": "Agotado",
       "shop.soldGroup": "Fragancias agotadas",
       "shop.error": "No pudimos cargar el catálogo. Recarga la página para volver a intentar.",
-      "shop.advisorIntro": "UN PERFUME. MUCHAS POSIBILIDADES.",
-      "shop.hero1": "Tu próximo aroma",
-      "shop.hero2": "empieza",
-      "shop.hero3": "aquí.",
-      "shop.advisorSub": "Descubre fragancias según tu estilo, explora precios y resuelve tus dudas con tu asesor local.",
-      "shop.decantHeading": "Elige tu próximo decant",
-      "shop.decantIntro": "Compara tamaños de 3, 5 y 10 ml con precios reales en CLP. Entra a la ficha para agregar tu favorito al carrito.",
-      "shop.discover": "Descubre nuestros packs →",
-      "shop.status": "Decants del catálogo · Precios en pesos chilenos · Despacho calculado al pagar",
-      "shop.recTab": "01 · Encuentra tu perfume",
-      "shop.compareTab": "02 · Compara por presupuesto",
-      "shop.chatTab": "03 · Conversa con tu asesor",
-      "shop.tailored": "HECHO A TU MEDIDA",
-      "shop.tell": "Cuéntanos un poco de ti",
-      "shop.modelIntro": "Descubre las fragancias del modelo que mejor encajan con tu perfil.",
-      "shop.age": "Edad",
-      "shop.climate": "Clima",
-      "shop.gender": "Género de la fragancia",
-      "shop.budget": "Presupuesto en CLP",
-      "shop.submit": "Descubrir mis perfumes",
-      "shop.start": "Completa tu perfil para descubrir tres sugerencias.",
-      "shop.hot": "Cálido/Tropical",
-      "shop.mild": "Templado",
-      "shop.cold": "Frío",
-      "shop.humid": "Húmedo",
-      "shop.dry": "Árido/Desértico",
-      "shop.casual": "Diario/Casual",
-      "shop.work": "Oficina/Trabajo",
-      "shop.formalNight": "Formal/Noche",
-      "shop.party": "Fiesta/Salida nocturna",
-      "shop.sport": "Deportivo/Ejercicio",
-      "shop.romantic": "Cita romántica",
-      "shop.wedding": "Evento especial/Boda",
-      "shop.masc": "Masculino",
-      "shop.fem": "Femenino",
-      "shop.uni": "Unisex",
-      "shop.loading": "Buscando afinidades en el modelo…",
-      "shop.more": "Ver más fragancias ({0} de {1})",
-      "shop.rank": "Fragancias ordenadas por afinidad con tu perfil.",
-      "shop.fallback": "El modelo está desconectado. Estas alternativas proceden del catálogo.",
-      "shop.none": "No hay formatos disponibles con ese presupuesto.",
-      "shop.within": "Precio de referencia del frasco: {0} · dentro de tu presupuesto",
-      "shop.over": "Precio de referencia del frasco: {0} · supera tu presupuesto",
-      "shop.sizes": "Decants disponibles · despacho calculado al pagar",
-      "shop.noSize": "Sin decant disponible para este presupuesto",
-      "shop.choose": "ELIGE CON CALMA",
-      "shop.budgetHeading": "Un aroma para tu presupuesto",
-      "shop.compareIntro": "Compara decants disponibles por su precio real, de menor a mayor.",
-      "shop.find": "Buscar perfume",
-      "shop.example": "Por ejemplo, Sauvage",
-      "shop.max": "Presupuesto máximo en CLP",
-      "shop.compare": "Comparar alternativas",
-      "shop.compareHelp": "Encuentra opciones sin exceder tu presupuesto.",
-      "shop.table": "Decants del catálogo · precio de cada tamaño",
       "shop.price": "Precio en CLP",
-      "shop.balance": "Saldo del presupuesto",
-      "shop.comparing": "Comparando precios…",
-      "shop.count": "Formatos disponibles: {0} · despacho no incluido.",
-      "shop.noMatch": "No encontramos perfumes que combinen esos filtros dentro de tu presupuesto.",
-      "shop.chatHelp": "ESTAMOS PARA AYUDARTE",
-      "shop.chatTitle": "Conversa con tu asesor",
-      "shop.chatIntro": "Cuéntanos la ocasión, el perfil que buscas y tu presupuesto.",
-      "shop.chatName": "Asesor UPerfumes",
-      "shop.hello": "¡Hola! Pregúntame por un perfume, sus tamaños y precios o cómo funciona el recomendador.",
-      "shop.suggestPrice": "Precio de Sauvage",
-      "shop.suggestRec": "Cómo elegir un perfume",
-      "shop.suggestPay": "Métodos de pago",
-      "shop.message": "Tu mensaje",
-      "shop.ask": "Escribe tu pregunta…",
-      "shop.send": "Enviar",
-      "shop.chatNote": "El asistente recupera respuestas conocidas; no es un modelo generativo. No compartas datos personales ni información de pago.",
       skipLink: "Saltar al catálogo",
-      "advisor.recommend": "Recomendador IA", "advisor.chat": "Chat", "advisor.compare": "Comparador",
       "nav.inicio": "Inicio", "nav.recomendador": "Recomendador", "nav.coleccion": "Colección",
       "nav.comprar": "Comprar", "nav.informacion": "Información", "nav.contacto": "Contacto",
       navToggleOpen: "Abrir menú", navToggleClose: "Cerrar menú",
       "hero.cta": "Ver la colección",
       "finder.title": "Encuentra tu fragancia",
+      "guide.step": "Paso {0} de 4",
+      "guide.occasion": "¿Para qué ocasión buscas una fragancia?",
+      "guide.climate": "¿En qué clima la usarás?",
+      "guide.age": "¿Cuál es tu rango de edad?",
+      "guide.budget": "¿Qué presupuesto tienes en mente?",
+      "guide.later": "Quizás después",
+      "guide.next": "Siguiente",
+      "guide.back": "Atrás",
+      "guide.see": "Ver recomendaciones",
+      "guide.results": "Tus recomendaciones",
+      "guide.stock": "Ver alternativas en stock",
+      "guide.all": "Volver a mis recomendaciones",
+      "guide.alternatives": "Alternativas en stock",
+      "guide.exit": "Salir",
+      "guide.close": "Cerrar recomendador",
+      "guide.full": "Tu carrito alcanzó el límite. Revisa las cantidades antes de agregar otro decant.",
       "finder.subtitle": "Responde estas cuatro preguntas y te sugerimos la fragancia del catálogo que mejor encaja contigo.",
       "finder.occasion.label": "Ocasión", "finder.occasion.diario": "Diario", "finder.occasion.oficina": "Oficina",
       "finder.occasion.noche": "Noche", "finder.occasion.cita": "Cita", "finder.occasion.formal": "Evento formal",
@@ -746,13 +684,6 @@
       "shop.results": "{0} of {1} fragrances",
       "shop.calculating": "Calculating total…",
       "shop.shippingError": "Could not calculate shipping. Check your region and try again.",
-      "shop.you": "You",
-      "shop.source": "Source",
-      "shop.catalog": "UPerfumes catalog",
-      "shop.looking": "Searching the local knowledge base…",
-      "shop.qPrice": "How much does Sauvage cost?",
-      "shop.qChoose": "How does the recommender work?",
-      "shop.qPay": "What payment methods are available?",
       "shop.region": "Shipping region",
       "shop.regionSelect": "Select your region",
       "shop.regionHelp": "Select your region to see the total including shipping.",
@@ -866,84 +797,29 @@
       "shop.sold": "Sold out",
       "shop.soldGroup": "Sold-out fragrances",
       "shop.error": "Could not load the catalog. Reload the page to try again.",
-      "shop.advisorIntro": "ONE FRAGRANCE. MANY POSSIBILITIES.",
-      "shop.hero1": "Your next fragrance",
-      "shop.hero2": "starts",
-      "shop.hero3": "here.",
-      "shop.advisorSub": "Explore fragrances for your style, compare prices and ask the advisor.",
-      "shop.decantHeading": "Choose your next decant",
-      "shop.decantIntro": "Compare 3, 5 and 10 ml sizes at catalog prices in CLP. Open a product to add it to your cart.",
-      "shop.discover": "Explore our sets →",
-      "shop.status": "Catalog decants · Prices in Chilean pesos · Shipping calculated at checkout",
-      "shop.recTab": "01 · Find your fragrance",
-      "shop.compareTab": "02 · Compare by budget",
-      "shop.chatTab": "03 · Chat with your advisor",
-      "shop.tailored": "TAILORED TO YOU",
-      "shop.tell": "Tell us about yourself",
-      "shop.modelIntro": "Find the model’s closest matches for your profile.",
-      "shop.age": "Age",
-      "shop.climate": "Climate",
-      "shop.gender": "Fragrance gender",
-      "shop.budget": "Budget in CLP",
-      "shop.submit": "Find my fragrances",
-      "shop.start": "Complete your profile to see three suggestions.",
-      "shop.hot": "Warm / tropical",
-      "shop.mild": "Temperate",
-      "shop.cold": "Cold",
-      "shop.humid": "Humid",
-      "shop.dry": "Arid / desert",
-      "shop.casual": "Everyday / casual",
-      "shop.work": "Office / work",
-      "shop.formalNight": "Formal / evening",
-      "shop.party": "Party / night out",
-      "shop.sport": "Sports / exercise",
-      "shop.romantic": "Romantic date",
-      "shop.wedding": "Special event / wedding",
-      "shop.masc": "Masculine",
-      "shop.fem": "Feminine",
-      "shop.uni": "Unisex",
-      "shop.loading": "Finding matches…",
-      "shop.more": "Show more fragrances ({0} of {1})",
-      "shop.rank": "Fragrances ranked by how well they match your profile.",
-      "shop.fallback": "The model is offline. These alternatives come from the catalog.",
-      "shop.none": "No sizes are available within that budget.",
-      "shop.within": "Reference bottle price: {0} · within your budget",
-      "shop.over": "Reference bottle price: {0} · over your budget",
-      "shop.sizes": "Available decants · shipping calculated at checkout",
-      "shop.noSize": "No decants available within this budget",
-      "shop.choose": "EXPLORE YOUR OPTIONS",
-      "shop.budgetHeading": "A scent for your budget",
-      "shop.compareIntro": "Compare available decants from lowest to highest price.",
-      "shop.find": "Find a fragrance",
-      "shop.example": "For example, Sauvage",
-      "shop.max": "Maximum budget in CLP",
-      "shop.compare": "Compare options",
-      "shop.compareHelp": "Find options within your budget.",
-      "shop.table": "Catalog decants · price by size",
       "shop.price": "Price in CLP",
-      "shop.balance": "Budget remaining",
-      "shop.comparing": "Comparing prices…",
-      "shop.count": "Available sizes: {0} · shipping excluded.",
-      "shop.noMatch": "No fragrances match these filters within your budget.",
-      "shop.chatHelp": "HERE TO HELP",
-      "shop.chatTitle": "Chat with your advisor",
-      "shop.chatIntro": "Tell us the occasion, scent profile and budget.",
-      "shop.chatName": "UPerfumes advisor",
-      "shop.hello": "Hello! Ask me about a fragrance, its sizes and prices, or how recommendations work.",
-      "shop.suggestPrice": "Sauvage price",
-      "shop.suggestRec": "How to choose a fragrance",
-      "shop.suggestPay": "Payment methods",
-      "shop.message": "Your message",
-      "shop.ask": "Ask a question…",
-      "shop.send": "Send",
-      "shop.chatNote": "The advisor retrieves existing answers. Keep personal and payment details private.",
       skipLink: "Skip to catalog",
-      "advisor.recommend": "AI finder", "advisor.chat": "Chat", "advisor.compare": "Compare",
       "nav.inicio": "Home", "nav.recomendador": "Finder", "nav.coleccion": "Collection",
       "nav.comprar": "Buy", "nav.informacion": "Info", "nav.contacto": "Contact",
       navToggleOpen: "Open menu", navToggleClose: "Close menu",
       "hero.cta": "View the collection",
       "finder.title": "Find your fragrance",
+      "guide.step": "Step {0} of 4",
+      "guide.occasion": "What’s the occasion?",
+      "guide.climate": "What climate will you wear it in?",
+      "guide.age": "What’s your age range?",
+      "guide.budget": "What’s your budget?",
+      "guide.later": "Maybe later",
+      "guide.next": "Next",
+      "guide.back": "Back",
+      "guide.see": "See recommendations",
+      "guide.results": "Your recommendations",
+      "guide.stock": "See in-stock alternatives",
+      "guide.all": "Back to my recommendations",
+      "guide.alternatives": "In-stock alternatives",
+      "guide.exit": "Exit",
+      "guide.close": "Close fragrance finder",
+      "guide.full": "Your cart is at its limit. Check quantities before adding another decant.",
       "finder.subtitle": "Answer these four questions and we'll suggest the fragrance in the catalog that fits you best.",
       "finder.occasion.label": "Occasion", "finder.occasion.diario": "Everyday", "finder.occasion.oficina": "Office",
       "finder.occasion.noche": "Evening", "finder.occasion.cita": "Date", "finder.occasion.formal": "Formal event",
@@ -1075,13 +951,6 @@
       "shop.results": "{0} de {1} fragrâncias",
       "shop.calculating": "A calcular o total…",
       "shop.shippingError": "Não foi possível calcular os portes. Verifica a região e tenta novamente.",
-      "shop.you": "Tu",
-      "shop.source": "Fonte",
-      "shop.catalog": "Catálogo UPerfumes",
-      "shop.looking": "A consultar a base de conhecimento local…",
-      "shop.qPrice": "Quanto custa Sauvage?",
-      "shop.qChoose": "Como funciona o recomendador?",
-      "shop.qPay": "Que métodos de pagamento existem?",
       "shop.region": "Região de entrega",
       "shop.regionSelect": "Seleciona a tua região",
       "shop.regionHelp": "Seleciona a tua região para ver o total com portes.",
@@ -1195,84 +1064,29 @@
       "shop.sold": "Esgotado",
       "shop.soldGroup": "Fragrâncias esgotadas",
       "shop.error": "Não foi possível carregar o catálogo. Recarrega a página para tentar novamente.",
-      "shop.advisorIntro": "UM PERFUME. MUITAS POSSIBILIDADES.",
-      "shop.hero1": "O teu próximo perfume",
-      "shop.hero2": "começa",
-      "shop.hero3": "aqui.",
-      "shop.advisorSub": "Descobre fragrâncias para o teu estilo, compara preços e fala com o assessor.",
-      "shop.decantHeading": "Escolhe o teu próximo decant",
-      "shop.decantIntro": "Compara os tamanhos de 3, 5 e 10 ml com preços em CLP. Abre a ficha para adicionar o teu favorito ao carrinho.",
-      "shop.discover": "Descobre os nossos packs →",
-      "shop.status": "Decants do catálogo · Preços em pesos chilenos · Portes calculados no pagamento",
-      "shop.recTab": "01 · Encontra o teu perfume",
-      "shop.compareTab": "02 · Compara por orçamento",
-      "shop.chatTab": "03 · Fala com o teu assessor",
-      "shop.tailored": "À TUA MEDIDA",
-      "shop.tell": "Fala-nos de ti",
-      "shop.modelIntro": "Descobre as fragrâncias do modelo que melhor combinam com o teu perfil.",
-      "shop.age": "Idade",
-      "shop.climate": "Clima",
-      "shop.gender": "Género da fragrância",
-      "shop.budget": "Orçamento em CLP",
-      "shop.submit": "Descobrir os meus perfumes",
-      "shop.start": "Preenche o teu perfil para ver três sugestões.",
-      "shop.hot": "Quente / tropical",
-      "shop.mild": "Temperado",
-      "shop.cold": "Frio",
-      "shop.humid": "Húmido",
-      "shop.dry": "Árido / desértico",
-      "shop.casual": "Dia a dia / casual",
-      "shop.work": "Escritório / trabalho",
-      "shop.formalNight": "Formal / noite",
-      "shop.party": "Festa / saída à noite",
-      "shop.sport": "Desporto / exercício",
-      "shop.romantic": "Encontro romântico",
-      "shop.wedding": "Evento especial / casamento",
-      "shop.masc": "Masculino",
-      "shop.fem": "Feminino",
-      "shop.uni": "Unissexo",
-      "shop.loading": "A procurar afinidades…",
-      "shop.more": "Ver mais fragrâncias ({0} de {1})",
-      "shop.rank": "Fragrâncias ordenadas por afinidade com o teu perfil.",
-      "shop.fallback": "O modelo está desligado. Estas alternativas são do catálogo.",
-      "shop.none": "Sem formatos disponíveis dentro desse orçamento.",
-      "shop.within": "Preço de referência do frasco: {0} · dentro do teu orçamento",
-      "shop.over": "Preço de referência do frasco: {0} · acima do teu orçamento",
-      "shop.sizes": "Decants disponíveis · portes calculados no pagamento",
-      "shop.noSize": "Sem decants disponíveis para este orçamento",
-      "shop.choose": "ESCOLHE COM CALMA",
-      "shop.budgetHeading": "Um aroma para o teu orçamento",
-      "shop.compareIntro": "Compara decants disponíveis do menor para o maior preço.",
-      "shop.find": "Pesquisar perfume",
-      "shop.example": "Por exemplo, Sauvage",
-      "shop.max": "Orçamento máximo em CLP",
-      "shop.compare": "Comparar alternativas",
-      "shop.compareHelp": "Encontra opções dentro do teu orçamento.",
-      "shop.table": "Decants do catálogo · preço por tamanho",
       "shop.price": "Preço em CLP",
-      "shop.balance": "Saldo do orçamento",
-      "shop.comparing": "A comparar preços…",
-      "shop.count": "Formatos disponíveis: {0} · portes excluídos.",
-      "shop.noMatch": "Não encontrámos perfumes com estes filtros dentro do teu orçamento.",
-      "shop.chatHelp": "ESTAMOS AQUI PARA AJUDAR",
-      "shop.chatTitle": "Conversa com o teu assessor",
-      "shop.chatIntro": "Indica a ocasião, o perfil olfativo e o teu orçamento.",
-      "shop.chatName": "Assessor UPerfumes",
-      "shop.hello": "Olá! Pergunta-me por um perfume, pelos tamanhos e preços ou como funciona o recomendador.",
-      "shop.suggestPrice": "Preço do Sauvage",
-      "shop.suggestRec": "Como escolher um perfume",
-      "shop.suggestPay": "Métodos de pagamento",
-      "shop.message": "A tua mensagem",
-      "shop.ask": "Escreve a tua pergunta…",
-      "shop.send": "Enviar",
-      "shop.chatNote": "O assessor recupera respostas existentes. Mantém os dados pessoais e de pagamento privados.",
       skipLink: "Saltar para o catálogo",
-      "advisor.recommend": "Recomendador IA", "advisor.chat": "Chat", "advisor.compare": "Comparador",
       "nav.inicio": "Início", "nav.recomendador": "Recomendador", "nav.coleccion": "Coleção",
       "nav.comprar": "Comprar", "nav.informacion": "Informação", "nav.contacto": "Contacto",
       navToggleOpen: "Abrir menu", navToggleClose: "Fechar menu",
       "hero.cta": "Ver a coleção",
       "finder.title": "Encontra a tua fragrância",
+      "guide.step": "Passo {0} de 4",
+      "guide.occasion": "Para que ocasião procuras uma fragrância?",
+      "guide.climate": "Em que clima a vais usar?",
+      "guide.age": "Qual é a tua faixa etária?",
+      "guide.budget": "Qual é o teu orçamento?",
+      "guide.later": "Talvez mais tarde",
+      "guide.next": "Seguinte",
+      "guide.back": "Voltar",
+      "guide.see": "Ver recomendações",
+      "guide.results": "As tuas recomendações",
+      "guide.stock": "Ver alternativas em stock",
+      "guide.all": "Voltar às minhas recomendações",
+      "guide.alternatives": "Alternativas em stock",
+      "guide.exit": "Sair",
+      "guide.close": "Fechar recomendador",
+      "guide.full": "O teu carrinho atingiu o limite. Confere as quantidades antes de adicionar outro decant.",
       "finder.subtitle": "Responde a estas quatro perguntas e sugerimos-te a fragrância do catálogo que melhor combina contigo.",
       "finder.occasion.label": "Ocasião", "finder.occasion.diario": "Diário", "finder.occasion.oficina": "Escritório",
       "finder.occasion.noche": "Noite", "finder.occasion.cita": "Encontro", "finder.occasion.formal": "Evento formal",
@@ -1462,6 +1276,7 @@
       PERFUMES.splice(0, PERFUMES.length, ...Object.values(products));
       catalogLoaded = true;
       checkComplete();
+      document.dispatchEvent(new CustomEvent("uperfumes:catalog"));
     };
 
     function checkComplete() {
@@ -1506,35 +1321,45 @@
       return d === 1 ? 0.5 : 0;
     }
 
-    function scorePerfume(p) {
+    function scorePerfume(p, answers) {
       var score = 0;
       var matched = [];
       // En empates, prioriza el perfil más específico para la ocasión y el clima.
       var specificity = 0;
 
-      if (finderState.occasion && p.occasions.indexOf(finderState.occasion) !== -1) {
+      if (answers.occasion && p.occasions.indexOf(answers.occasion) !== -1) {
         score += 3;
         specificity += 1 / p.occasions.length;
-        matched.push(fieldLabel("occasion", finderState.occasion));
+        matched.push(fieldLabel("occasion", answers.occasion));
       }
-      if (finderState.climate && p.climates.indexOf(finderState.climate) !== -1) {
+      if (answers.climate && p.climates.indexOf(answers.climate) !== -1) {
         score += 3;
         specificity += 1 / p.climates.length;
-        matched.push(fieldLabel("climate", finderState.climate));
+        matched.push(fieldLabel("climate", answers.climate));
       }
-      if (finderState.age) {
-        var aScore = ageScore(finderState.age, p.ageMin ?? 18, p.ageMax ?? 99);
+      if (answers.age) {
+        var aScore = ageScore(answers.age, p.ageMin ?? 18, p.ageMax ?? 99);
         score += aScore;
-        if (aScore >= 2) matched.push(fieldLabel("age", finderState.age));
+        if (aScore >= 2) matched.push(fieldLabel("age", answers.age));
       }
-      if (finderState.budget) {
-        var bScore = budgetScore(finderState.budget, p.budget);
+      if (answers.budget) {
+        var bScore = budgetScore(answers.budget, p.budget);
         score += bScore;
-        if (bScore >= 2) matched.push(fieldLabel("budget", finderState.budget));
+        if (bScore >= 2) matched.push(fieldLabel("budget", answers.budget));
       }
 
       return { perfume: p, score: score, specificity: specificity, matched: matched };
     }
+
+    // El formulario y la guía usan el mismo catálogo y las mismas reglas de afinidad.
+    function recommend(answers, onlyAvailable = false) {
+      if (!catalogLoaded) return null;
+      const pool = onlyAvailable ? PERFUMES.filter(p => p.available) : PERFUMES;
+      return pool.map(p => scorePerfume(p, answers))
+        .sort((a, b) => b.score - a.score || b.specificity - a.specificity)
+        .slice(0, 3);
+    }
+    window.UPerfumes.recommend = recommend;
 
     function cardMarkup(entry, isTop) {
       const esc = window.UPCart.escapeHTML;
@@ -1582,10 +1407,7 @@
     }
 
     function renderResults(scroll = true) {
-      var ranked = PERFUMES.map(scorePerfume).sort(function (a, b) {
-        return b.score - a.score || b.specificity - a.specificity;
-      });
-      var top3 = ranked.slice(0, 3);
+      var top3 = recommend(finderState);
 
       var html =
         '<p class="finder-result-lead">' + t("finder.resultLead") + "</p>" +

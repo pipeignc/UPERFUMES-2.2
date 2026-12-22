@@ -22,9 +22,9 @@
 
 <!-- Favicon simple en línea: inicial "U" sobre fondo oscuro, para no depender de un archivo aparte -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2314100D'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='30' fill='%23C6A15B' text-anchor='middle'%3EU%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="/advisor.css">
 <link rel="stylesheet" href="/shop.css">
 <link rel="stylesheet" href="/storefront.css">
+<link rel="stylesheet" href="/finder.css">
 </head>
 <body>
 
@@ -682,8 +682,38 @@
   </div>
 </footer>
 
+<dialog class="guide" id="finderGuide" aria-labelledby="guideQuestion">
+  <div class="guide-art" aria-hidden="true">
+    <div>UPerfumes</div>
+    <span data-i18n="finder.title">Encuentra tu fragancia</span>
+  </div>
+  <form id="guideForm">
+    <header class="guide-header">
+      <div class="guide-progress">
+        <span id="guideStep"></span>
+        <div class="guide-bars" aria-hidden="true"></div>
+      </div>
+      <button type="button" id="guideClose" aria-label="Cerrar recomendador" data-i18n-aria="guide.close">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg>
+      </button>
+    </header>
+    <div class="guide-body">
+      <h2 id="guideQuestion" tabindex="-1" autofocus></h2>
+      <div id="guideChoices" role="radiogroup" aria-labelledby="guideQuestion"></div>
+      <button type="button" id="guideStock" hidden></button>
+      <div id="guideResults" hidden></div>
+      <p id="guideStatus" role="status"></p>
+    </div>
+    <div class="guide-actions">
+      <button type="button" id="guideBack"></button>
+      <button type="submit" id="guideNext" disabled></button>
+    </div>
+  </form>
+</dialog>
+
 <script src="cart.js"></script>
 <script src="script.js"></script>
+<script src="/finder.js"></script>
 <script src="/shop.js"></script>
 </body>
 </html>

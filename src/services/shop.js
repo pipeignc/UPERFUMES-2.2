@@ -39,12 +39,6 @@ function packs(catalog) {
       available: configured && items.every(i => enrich(i.perfumeId, catalog[i.perfumeId]).formats.find(f => f.ml === 3).available) };
   });
 }
-function search(products, { query = '', profile = '', family = '', occasion = '', budget = Infinity, stock = false } = {}) {
-  const words = normalize(query).split(' ').filter(Boolean);
-  return products.filter(p => words.every(w => normalize(p.house + ' ' + p.name + ' ' + p.badge).includes(w)) &&
-    (!family || p.family === family) && (!profile || p.profiles.includes(profile)) && (!occasion || p.occasions?.includes(occasion)) &&
-    (!stock || p.available) && p.formats.some(f => f.price <= budget && (!stock || f.available)));
-}
 class QuoteError extends Error {}
 
 function quote(items, region, getProduct, amounts = new Map()) {
@@ -72,4 +66,4 @@ function quote(items, region, getProduct, amounts = new Map()) {
   if (typeof region !== 'string' || !Object.hasOwn(regions, region) || !Number.isSafeInteger(regions[region]) || regions[region] < 0) throw new QuoteError('Selecciona una región de despacho disponible.');
   return { subtotal, shipping: regions[region], region, total: subtotal + regions[region] };
 }
-module.exports = { enrich, packs, settings, search, normalize, quote, QuoteError };
+module.exports = { enrich, packs, settings, quote, QuoteError };

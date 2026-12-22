@@ -24,4 +24,4 @@ Esta revisión defensiva cubre la tienda Express, los formularios de compra, las
 
 ## Verificación local
 
-Ejecuta `npm run test:security`, `npm run test:commerce` y `npm test`. Con el entorno de Python preparado, ejecuta también `npm run test:python` y `npm run test:python-ui`. Las suites de la tienda usan bases temporales. La integración real con Transbank, la configuración TLS del dominio, los permisos del alojamiento y los controles de acceso a GitHub requieren verificación en sus respectivos entornos.
+Ejecuta `npm run test:security`, `npm run test:commerce` y `npm test`. Las suites de la tienda usan bases temporales. La integración real con Transbank, la configuración TLS del dominio, los permisos del alojamiento y los controles de acceso a GitHub requieren verificación en sus respectivos entornos.

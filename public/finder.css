@@ -1,0 +1,178 @@
+/* Recomendador de bienvenida */
+html:has(.guide[open]) { overflow: hidden; }
+.guide {
+  width: min(850px, 100% - 32px);
+  max-width: none;
+  max-height: calc(100% - 32px);
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  margin: auto;
+  color: var(--ink);
+  background: var(--bg);
+  border: 0;
+  border-radius: 16px;
+  box-shadow: 0 25px 95px #0006;
+  overflow: hidden;
+}
+.guide[open] { display: grid; grid-template-rows: minmax(0, 1fr); grid-template-columns: 40% minmax(0, 1fr); }
+.guide::backdrop { background: rgba(9, 7, 4, .68); backdrop-filter: blur(4px); }
+.guide-art {
+  background: linear-gradient(0deg, #100a03ed, #130b034d 25%, transparent 46%),
+    url("/images/xerjoff-naxos.jpg") center / cover;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: end;
+  padding: 0 12px 36px;
+  color: #fff;
+  text-align: center;
+}
+.guide-art div { font: 400 2.4rem/1.15 var(--serif); letter-spacing: -.04em; }
+.guide-art span, #guideStep, .guide-product small {
+  font: 600 .7rem/1.4 var(--sans);
+  letter-spacing: .15em;
+  text-transform: uppercase;
+}
+.guide-art span { margin-top: 10px; color: #ffe2a0; }
+#guideForm {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-height: 0;
+  min-width: 0;
+  --inset: clamp(24px, 3.5vw, 42px);
+}
+.guide-header, .guide-progress, .guide-actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.guide-header {
+  padding: 22px calc(var(--inset) - 10px) 0 var(--inset);
+  justify-content: space-between;
+}
+.guide-progress { flex: 1; }
+#guideStep { color: var(--gold); flex-shrink: 0; }
+.guide-bars { display: flex; flex: 1; gap: 5px; }
+.guide-bars span { height: 3px; background: var(--line); border-radius: 2px; flex: 1; }
+.guide-bars .filled { background: var(--brass); }
+#guideClose { padding: 10px; border-radius: 50%; }
+#guideClose:hover { background: var(--gold-wash); }
+.guide-body { padding: 12px var(--inset) 6px; overflow-y: auto; overscroll-behavior: contain; }
+#guideQuestion {
+  font: 400 clamp(1.8rem, 3vw, 2.1rem)/1.15 var(--serif);
+  text-wrap: balance;
+  letter-spacing: -.025em;
+  outline: 0;
+  margin-bottom: 24px;
+}
+#guideChoices { display: grid; gap: 10px; }
+#guideChoices label {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 50px;
+  padding: 10px 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 500;
+}
+#guideChoices label:hover { border-color: var(--gold-dim); }
+#guideChoices label:has(:checked) { background: var(--gold-wash); border-color: var(--gold); }
+#guideChoices small { display: block; font-size: .84rem; font-weight: 400; color: var(--ink-soft); }
+#guideChoices svg {
+  width: 22px;
+  height: 22px;
+  stroke: var(--gold);
+  stroke-width: 1.55;
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+#guideChoices input { margin: 0 0 0 auto; width: 18px; height: 18px; cursor: pointer; }
+.guide-actions {
+  justify-content: space-between;
+  padding: 20px var(--inset) 32px;
+  font-size: .96rem;
+  font-weight: 500;
+}
+#guideBack { min-height: 44px; padding: 0; color: var(--ink-soft); }
+#guideBack:hover { text-decoration: underline; }
+#guideNext, #guideResults button {
+  background: var(--brass);
+  color: #151008;
+  border-radius: 7px;
+  padding: 11px 16px;
+  font-weight: 600;
+  line-height: 1.4;
+  min-height: 46px;
+}
+#guideNext { min-width: 42%; }
+.guide:not(.has-results) #guideNext::after { content: "→" / ""; margin-left: 12px; }
+#guideNext:disabled { opacity: 1; color: var(--ink-dim); background: var(--bg-panel); border: 1px solid var(--line); }
+#guideNext:enabled:hover, #guideResults button:hover { background: #e1bd71; }
+#guideStatus:not(:empty) { margin-top: 15px; color: var(--ink-soft); }
+
+.guide.has-results { grid-template-columns: minmax(0, 1fr); }
+.has-results .guide-art { display: none; }
+#guideStock {
+  display: block;
+  margin: -12px 0 10px;
+  padding: 6px 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  color: var(--gold);
+  font-weight: 500;
+  text-align: left;
+}
+#guideResults { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+#guideResults article { display: flex; flex-direction: column; gap: 8px; }
+.guide-product { margin-bottom: auto; }
+.guide-product img { width: 100%; height: auto; aspect-ratio: 4 / 5; max-height: clamp(160px, 100dvh - 510px, 306px); object-fit: cover; border-radius: 8px; margin-bottom: 12px; }
+.guide-product small { display: block; color: var(--gold); font-size: .65rem; }
+.guide-product h3 { font: 500 1.25rem/1.2 var(--serif); margin: 5px 0; overflow-wrap: anywhere; }
+.guide-product:hover h3 { text-decoration: underline; }
+.guide-product p { color: var(--ink-soft); font-size: .88rem; line-height: 1.4; margin-bottom: 5px; }
+#guideResults select, .guide-sold {
+  background: var(--bg-panel);
+  color: var(--ink);
+  font: 500 .96rem/1.4 var(--sans);
+  border: 1px solid var(--line);
+  padding: 10px;
+  border-radius: 7px;
+}
+.guide-sold { text-align: center; color: var(--ink-soft); }
+.has-results #guideNext { min-width: 120px; color: var(--ink); background: transparent; border: 1px solid var(--gold); }
+.has-results #guideNext:enabled:hover { background: var(--gold-wash); }
+@media (max-width: 740px) {
+  .guide { width: min(460px, 100% - 24px); }
+  .guide[open] { grid-template-columns: minmax(0, 1fr); }
+  .guide-art { display: none; }
+  #guideForm { --inset: 20px; }
+  .guide-header { padding-top: 10px; gap: 12px; }
+  #guideQuestion { font-size: 1.7rem; margin-bottom: 18px; }
+  .has-results .guide-actions { border-top: 1px solid var(--line); }
+  .guide-actions { padding-block: 12px 20px; gap: 10px; font-size: .9rem; }
+  #guideBack { flex-shrink: 0; }
+  #guideNext { padding: 10px 12px; }
+  #guideChoices label { padding: 8px 12px; min-height: 46px; }
+  #guideResults { grid-template-columns: 1fr; gap: 14px; }
+  #guideResults article {
+    display: grid;
+    grid-template-columns: 30% minmax(0, 1fr);
+    column-gap: 12px;
+    border-top: 1px solid var(--line);
+    padding-top: 14px;
+    position: relative;
+  }
+  .guide-product, #guideResults select, #guideResults button, .guide-sold { grid-column: 2; }
+  .guide-product img { position: absolute; left: 0; top: 14px; width: 30%; max-height: calc(100% - 14px); }
+  .guide-product h3 { font-size: 1.1rem; }
+  #guideResults select, #guideResults button { padding: 8px; min-height: 42px; font-size: 1rem; }
+}
+@media (max-height: 580px) {
+  .guide-header { padding-top: 4px; }
+  .guide-body { padding-top: 4px; }
+  .guide-actions { padding-block: 8px; }
+  #guideQuestion { font-size: 1.4rem; margin-bottom: 12px; }
+}

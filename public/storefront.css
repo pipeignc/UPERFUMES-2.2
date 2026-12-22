@@ -310,7 +310,7 @@ button:disabled, .order-submit:disabled { opacity: .55; cursor: not-allowed; }
 .related-card > :not(img) { padding-inline: 1rem; display: block; }
 .related-card img[src$=".png"] { object-fit: contain; }
 .related-card strong { margin-top: .5rem; font-size: .92rem; }
-.shop-pack, .account-card, .advisor-main .rate-card { border-radius: 8px; }
+.shop-pack, .account-card { border-radius: 8px; }
 .shop-pack { padding: clamp(1rem,2.5vw,2rem); }
 .shop-pack .cart-btn { width: 100%; }
 .shop-pack a:hover { text-decoration: underline; }
@@ -461,7 +461,7 @@ button:disabled, .order-submit:disabled { opacity: .55; cursor: not-allowed; }
 }
 
 #clearFilters { display: block; margin: .5rem 0; padding: .35rem 0; color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
-.order-result, .advisor-main .panel { scroll-margin-top: 155px; }
+.order-result { scroll-margin-top: 155px; }
 .order-summary { flex-wrap: wrap; }
 .order-summary > div:nth-child(2) { flex: 1; min-width: 120px; }
 .quote-breakdown { flex-basis: 100%; }

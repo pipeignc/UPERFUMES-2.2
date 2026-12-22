@@ -9,7 +9,6 @@ const temp=fs.mkdtempSync(path.join(os.tmpdir(),'uperfumes-commerce-'));
 const config=JSON.parse(fs.readFileSync(path.join(__dirname,'../src/data/commerce.json'),'utf8'));
 process.env.DATABASE_PATH=path.join(temp,'orders.sqlite');
 process.env.COMMERCE_CONFIG_PATH=path.join(temp,'commerce.json');
-process.env.PERFUME_SERVICE_URL='http://127.0.0.1:1';
 process.env.PUBLIC_BASE_URL='http://localhost';
 fs.writeFileSync(process.env.COMMERCE_CONFIG_PATH,JSON.stringify(config));
 let server,base;
@@ -41,23 +40,18 @@ test('packs y despacho se calculan en servidor; Webpay recibe el total y se guar
   try { assert.equal((await post('/api/orders',order)).status,409); }
   finally { fs.writeFileSync(process.env.COMMERCE_CONFIG_PATH,JSON.stringify(config)); }
 });
-test('comparador y chat toleran alias, presupuestos y concentraciones diferentes',async()=>{
-  const compare=await post('/api/advisor/compare',{query:'JPG Elixir',budget_clp:15000});
-  assert.equal(compare.body.items.length,1);assert.equal(compare.body.items[0].id,'jpg-le-male-elixir');
-  assert.ok(compare.body.items[0].formats.every(f=>f.price<=15000));
-  const chat=await post('/api/advisor/chat',{message:'Busco algo fresco para la universidad por menos de $15.000'});
-  assert.ok(chat.body.items.length);assert.ok(chat.body.items.every(p=>p.formats.every(f=>f.price<=15000)));
-  const concentration=await post('/api/advisor/chat',{message:'¿Cuánto cuesta Sauvage EDP?'});assert.match(concentration.body.answer,/alternativa/);
-  const noBudget=await post('/api/advisor/compare',{query:'',budget_clp:1});assert.equal(noBudget.body.items.length,0);
-  const fallback=await post('/api/advisor/recommendations',{age:25,climate:'Frío',occasion:'Oficina/Trabajo',gender:'Masculino',budget_clp:15000});
-  assert.equal(fallback.body.mode,'catalog');assert.ok(fallback.body.items.length);assert.ok(fallback.body.items.every(p=>p.price<=15000));
+test('las herramientas universitarias ya no tienen páginas ni API en la tienda', async () => {
+  for (const route of ['/asesor.html', '/asesor/']) {
+    assert.equal((await fetch(base + route)).status, 404, route);
+  }
+  for (const route of ['/api/advisor/chat', '/api/advisor/compare', '/api/advisor/recommendations', '/asesor/api/recommendations', '/asesor/api/chat', '/asesor/api/compare']) {
+    const response = await fetch(base + route, {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
+    assert.equal(response.status, 404, route);
+  }
 });
-test('agotados se excluyen del comparador, chat y packs y se rechazan al cobrar',async()=>{
+test('agotados se excluyen de los packs y se rechazan al cobrar',async()=>{
   fs.writeFileSync(process.env.COMMERCE_CONFIG_PATH,JSON.stringify({...config,unavailableFormats:{'dior-sauvage-edt':[3,5,10]}}));
   try {
-    const compare=await post('/api/advisor/compare',{query:'Sauvage',budget_clp:20000});assert.equal(compare.body.items.length,0);
-    const alternatives=await post('/api/advisor/chat',{message:'Busco Sauvage por menos de $15.000'});
-    assert.ok(alternatives.body.items.length);assert.ok(alternatives.body.items.every(p=>p.id!=='dior-sauvage-edt'));assert.match(alternatives.body.answer,/alternativas/);
     assert.equal((await post('/api/orders',order)).status,400);
     assert.equal((await post('/api/quote',{items:[{perfumeId:'dior-sauvage-edt',ml:3,qty:1}],region:'Metropolitana'})).status,400);
     const catalog=await (await fetch(base+'/api/catalog')).json();assert.equal(catalog.packs[0].available,false);
@@ -68,7 +62,14 @@ function storefront() {
   const errors=[];const vc=new VirtualConsole();vc.on('jsdomError',e=>errors.push(e.message));
   const openPage = page => JSDOM.fromURL(base+page,{runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:vc,
     resources:{interceptors:[requestInterceptor(r=>{if(!r.url.startsWith(base))return new Response('',{headers:{'Content-Type':'text/css'}});})]},
-    beforeParse(w){w.matchMedia=()=>({matches:true});w.fetch=(url,opts)=>fetch(new URL(url,base),opts);w.Element.prototype.scrollIntoView=function(){};}});
+    beforeParse(w){
+      w.matchMedia=()=>({matches:true});
+      w.fetch=(url,opts)=>fetch(new URL(url,base),opts);
+      w.Element.prototype.scrollIntoView=function(){};
+      // jsdom expone HTMLDialogElement pero aún no implementa los diálogos modales.
+      w.HTMLDialogElement.prototype.showModal ??= function(){ this.open = true; };
+      w.HTMLDialogElement.prototype.close ??= function(){ this.open = false; };
+    }});
   return {openPage, errors};
 }
 
@@ -154,6 +155,99 @@ test('el recomendador normal puntúa todo el catálogo y solo vende formatos dis
   assert.deepEqual(errors, []);
 });
 
+test('la guía permite posponer, volver con respuestas y agregar el tamaño elegido al carrito', async t => {
+  const {openPage, errors} = storefront();
+  const dom = await openPage('/');
+  t.after(() => dom.window.close());
+  const doc = dom.window.document;
+  const guide = doc.querySelector('#finderGuide');
+  const next = doc.querySelector('#guideNext');
+  const back = doc.querySelector('#guideBack');
+  const answer = value => guide.querySelector('input[value="' + value + '"]').click();
+  await until(() => doc.querySelector('.catalog-sold-heading'));
+  assert.equal(doc.querySelector('a[href*="asesor"]'), null);
+  assert.equal(guide.open, true);
+  assert.equal(back.textContent, 'Quizás después');
+  assert.equal(next.textContent, 'Siguiente');
+  assert.equal(next.disabled, true);
+  back.click();
+  assert.equal(guide.open, false);
+  assert.equal(dom.window.UPCart.count(), 0);
+  doc.querySelector('#siteNav a[href="#recomendador"]').click();
+  assert.equal(guide.open, true);
+  answer('diario');
+  assert.equal(next.disabled, false);
+  next.click();
+  assert.equal(back.textContent, 'Atrás');
+  answer('calido');
+  back.click();
+  assert.equal(guide.querySelector(':checked').value, 'diario');
+  answer('noche');
+  next.click();
+  assert.equal(guide.querySelector(':checked').value, 'calido');
+  answer('frio');
+  next.click();
+  for (const [field, value] of [['age','18-25'], ['budget','medio']]) {
+    assert.equal(guide.querySelector('input').name, field);
+    assert.equal(next.disabled, true);
+    answer(value);
+    next.click();
+  }
+  assert.equal(guide.querySelectorAll('article').length, 3);
+  const link = guide.querySelector('a[href*="mancera-amore-caffe"]');
+  const card = link.closest('article');
+  card.querySelector('select').value = '5';
+  card.querySelector('button').click();
+  assert.equal(guide.open, false);
+  assert.ok(doc.querySelector('#cartDrawer.is-open'));
+  const [line] = dom.window.UPCart.items();
+  assert.equal(line.id, 'mancera-amore-caffe');
+  assert.equal(line.ml, 5);
+  assert.equal(line.qty, 1);
+  await until(() => doc.querySelector('#cartDrawer img'));
+  assert.deepEqual(errors, []);
+});
+
+test('la guía respeta el enlace al catálogo, el idioma y las recomendaciones sin existencias', async t => {
+  const {openPage, errors} = storefront();
+  const dom = await openPage('/#coleccion');
+  t.after(() => dom.window.close());
+  const doc = dom.window.document;
+  const guide = doc.querySelector('#finderGuide');
+  const next = doc.querySelector('#guideNext');
+  await until(() => doc.querySelector('.catalog-sold-heading'));
+  assert.equal(guide.open, false);
+  doc.querySelector('[data-lang="en"]').click();
+  doc.querySelector('#hubMenu a[href="#recomendador"]').click();
+  assert.equal(guide.open, true);
+  assert.equal(doc.querySelector('#guideBack').textContent, 'Maybe later');
+  const values = ['oficina', 'calido', '18-25', 'alto'];
+  for (const value of values) {
+    guide.querySelector('input[value="' + value + '"]').click();
+    next.click();
+  }
+  const names = [...guide.querySelectorAll('article a')].map(a => a.href);
+  assert.equal(names.length, 3);
+  assert.equal(guide.querySelectorAll('.guide-sold').length, 3);
+  assert.equal(guide.querySelector('.guide-sold').textContent, 'Sold out');
+  assert.equal(guide.querySelector('article button'), null);
+  const stock = guide.querySelector('#guideStock');
+  assert.equal(stock.hidden, false);
+  stock.click();
+  assert.ok(guide.querySelector('article button'));
+  assert.equal(guide.querySelector('.guide-sold'), null);
+  stock.click();
+  assert.deepEqual([...guide.querySelectorAll('article a')].map(a => a.href), names);
+  assert.equal(next.textContent, 'Exit');
+  next.click();
+  assert.equal(guide.open, false);
+  assert.equal(dom.window.UPCart.count(), 0);
+  for (const value of values) doc.querySelector('.finder-options [data-value="' + value + '"]').click();
+  doc.querySelector('#finderSubmit').click();
+  assert.deepEqual(names, [...doc.querySelectorAll('.finder-card .perfume-card__namelink')].map(a => a.href));
+  assert.deepEqual(errors, []);
+});
+
 test('catálogo filtra sin duplicar tarjetas y agrega el pack completo al carrito',async()=>{
   const {openPage, errors} = storefront();
   const dom = await openPage('/');
@@ -213,20 +307,6 @@ test('catálogo filtra sin duplicar tarjetas y agrega el pack completo al carrit
     doc.querySelector('[data-lang="en"]').click();
     assert.match(doc.querySelector('.shop-details').textContent, /Best for: everyday wear/);
   } finally { product.window.close(); }
-});
-
-test('el asesor cambia de tema después de Sauvage y el comparador combina filtros', async () => {
-  const history = [{role:'user',content:'¿Cuánto cuesta Sauvage?'}];
-  const ask = message => post('/api/advisor/chat',{message,history});
-  const liquid = (await ask('¿Qué notas tiene Liquid Brun?')).body;
-  assert.deepEqual(liquid.items.map(p=>p.id), ['french-avenue-liquid-brun']);
-  assert.match(liquid.answer,/Liquid Brun.*corazón/);
-  assert.equal((await ask('¿Y el despacho?')).body.items.length,0);
-  assert.match((await ask('¿Y en 5 ml?')).body.answer,/Sauvage.*5 ml/);
-  const filters = {budget_clp:7000, family:'citrico', occasion:'diario'};
-  assert.deepEqual((await post('/api/advisor/compare',filters)).body.items.map(p=>p.id), ['mykonos-inferno','mancera-cedrat-boise']);
-  assert.match((await ask('¿Qué notas tiene Mykonos Inferno?')).body.answer,/Inferno.*toronja.*cardamomo.*vetiver/i);
-  assert.equal((await post('/api/advisor/compare',{...filters,budget_clp:3000})).body.items.length,0);
 });
 
 test('inventario en ml: pack y decants comparten saldo, la cancelación lo devuelve una sola vez', async () => {

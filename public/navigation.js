@@ -8,9 +8,6 @@
     [home + '#coleccion', 'shop.catalogLink', 'Catálogo'],
     ['/packs.html', 'shop.packs', 'Packs'],
     [home + '#recomendador', 'finder.title', 'Encuentra tu fragancia'],
-    ['/asesor.html#recommend', 'advisor.recommend', 'Recomendador IA'],
-    ['/asesor.html#chat', 'advisor.chat', 'Chat'],
-    ['/asesor.html#compare', 'advisor.compare', 'Comparador'],
     [home + '#contacto', 'nav.contacto', 'Contacto'],
     [home + '#comprar', 'nav.comprar', 'Comprar'],
     [home + '#informacion', 'nav.informacion', 'Información'],
@@ -48,7 +45,7 @@
       </div>
     </div>
     <nav id="siteNav">
-      ${links.slice(0, 8).map(([href, key, label]) =>
+      ${links.slice(0, 5).map(([href, key, label]) =>
         `<a href="${href}" data-i18n="${key}">${label}</a>`).join('')}
     </nav>`;
 

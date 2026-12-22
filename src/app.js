@@ -14,7 +14,7 @@ const app = express();
 app.set("trust proxy", process.env.TRUST_PROXY === undefined ? "loopback" : Number(process.env.TRUST_PROXY));
 app.set("json escape", true);
 app.use(securityHeaders());
-app.use(["/api", "/webpay", "/asesor/api", "/confirmacion.html"], noStore);
+app.use(["/api", "/webpay", "/confirmacion.html"], noStore);
 
 // Solo se admite lectura pública desde el origen configurado explícitamente.
 const allowedOrigin = process.env.ALLOWED_ORIGIN;
@@ -25,7 +25,7 @@ if (allowedOrigin && allowedOrigin !== "*") {
 }
 
 app.use(express.json({ limit: "100kb" }));
-app.use(["/api", "/asesor/api"], jsonApi);
+app.use("/api", jsonApi);
 app.use("/webpay/retorno", express.urlencoded({ extended: false, limit: "8kb", parameterLimit: 12 }));
 
 // Transbank llama a /webpay/retorno hasta un par de veces en algunos casos
@@ -42,10 +42,6 @@ app.use("/api/account", require("./routes/account"));
 app.use("/api/orders", ordersLimiter);
 app.use("/api", ordersRouter);
 app.use("/webpay", webpayRouter);
-app.use('/api/advisor', rateLimit({windowMs:60000, limit:120, standardHeaders:true, legacyHeaders:false}), require('./routes/advisor'));
-
-app.get("/asesor/", (req, res) => res.redirect(308, "/asesor.html"));
-require("../integration/python-features.cjs")(app);
 
 app.use(express.static(path.join(__dirname, "..", "public")));
 
