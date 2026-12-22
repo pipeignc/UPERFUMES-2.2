@@ -48,7 +48,7 @@ test('comparador y chat toleran alias, presupuestos y concentraciones diferentes
   const fallback=await post('/api/advisor/recommendations',{age:25,climate:'Frío',occasion:'Oficina/Trabajo',gender:'Masculino',budget_clp:15000});
   assert.equal(fallback.body.mode,'catalog');assert.ok(fallback.body.items.length);assert.ok(fallback.body.items.every(p=>p.price<=15000));
 });
-test('agotados se excluyen de recomendaciones y packs y se rechazan al cobrar',async()=>{
+test('agotados se excluyen del comparador, chat y packs y se rechazan al cobrar',async()=>{
   fs.writeFileSync(process.env.COMMERCE_CONFIG_PATH,JSON.stringify({...config,unavailableFormats:{'dior-sauvage-edt':[3,5,10]}}));
   try {
     const compare=await post('/api/advisor/compare',{query:'Sauvage',budget_clp:20000});assert.equal(compare.body.items.length,0);
@@ -60,11 +60,98 @@ test('agotados se excluyen de recomendaciones y packs y se rechazan al cobrar',a
   } finally {fs.writeFileSync(process.env.COMMERCE_CONFIG_PATH,JSON.stringify(config));}
 });
 async function until(fn) {for(let i=0;i<100;i++){if(fn())return;await new Promise(r=>setTimeout(r,30));}throw Error('UI timeout');}
-test('catálogo filtra sin duplicar tarjetas y agrega el pack completo al carrito',async()=>{
+function storefront() {
   const errors=[];const vc=new VirtualConsole();vc.on('jsdomError',e=>errors.push(e.message));
   const openPage = page => JSDOM.fromURL(base+page,{runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:vc,
     resources:{interceptors:[requestInterceptor(r=>{if(!r.url.startsWith(base))return new Response('',{headers:{'Content-Type':'text/css'}});})]},
     beforeParse(w){w.matchMedia=()=>({matches:true});w.fetch=(url,opts)=>fetch(new URL(url,base),opts);w.Element.prototype.scrollIntoView=function(){};}});
+  return {openPage, errors};
+}
+
+test('el catálogo separa los agotados, agrupa por marca y respeta el orden elegido dentro de cada grupo', async t => {
+  const {openPage, errors} = storefront();
+  const dom = await openPage('/');
+  t.after(() => dom.window.close());
+  const doc = dom.window.document;
+  const {products} = await (await fetch(base + '/api/catalog')).json();
+  const list = () => Array.from(doc.querySelectorAll('#perfumeGrid article:not([hidden])'), card => products[card.dataset.perfume]);
+  await until(() => doc.querySelector('.catalog-sold-heading'));
+  const available = Object.values(products).filter(p => p.available).length;
+  const checkStock = () => {
+    assert.equal(list().length, Object.keys(products).length);
+    list().forEach((p, i) => assert.equal(p.available, i < available, p.id));
+  };
+  checkStock();
+  const initial = list();
+  const cedrat = initial.findIndex(p => p.id === 'mancera-cedrat-boise');
+  assert.equal(initial[cedrat + 1].id, 'mancera-amore-caffe');
+  for (const section of [initial.slice(0, available), initial.slice(available)]) {
+    const brands = section.map(p => p.house);
+    const groups = brands.filter((brand, i) => brand !== brands[i-1]);
+    assert.equal(groups.length, new Set(brands).size);
+  }
+  const form = doc.querySelector('#catalogSearch');
+  for (const sort of ['asc','desc','name','']) {
+    form.elements.sort.value = sort;
+    form.elements.sort.dispatchEvent(new dom.window.Event('change'));
+    checkStock();
+    const ordered = list();
+    if (!sort) assert.deepEqual(ordered, initial);
+    else for (let i=1; i < ordered.length; i++) {
+      if (i === available) continue;
+      const a = ordered[i-1], b = ordered[i];
+      const diff = sort === 'name' ? a.name.localeCompare(b.name) : a.prices[3] - b.prices[3];
+      assert.ok(sort === 'desc' ? diff >= 0 : diff <= 0);
+    }
+  }
+  form.elements.stock.click();
+  assert.equal(list().length, available);
+  assert.equal(doc.querySelector('.catalog-sold-heading').hidden, true);
+  assert.deepEqual(errors, []);
+});
+
+test('el recomendador normal puntúa todo el catálogo y solo vende formatos disponibles', async t => {
+  const {openPage, errors} = storefront();
+  const unavailableFormats = {'dior-homme-intense':[3,5,10], 'mancera-amore-caffe':[5,10]};
+  fs.writeFileSync(process.env.COMMERCE_CONFIG_PATH, JSON.stringify({...config, unavailableFormats}));
+  t.after(() => fs.writeFileSync(process.env.COMMERCE_CONFIG_PATH, JSON.stringify(config)));
+  const dom = await openPage('/');
+  t.after(() => dom.window.close());
+  const doc = dom.window.document;
+  await until(() => doc.querySelector('.catalog-sold-heading'));
+  const products = dom.window.UPerfumes.PERFUMES;
+  assert.equal(products.length, 28);
+  assert.ok(products.every(p => p.ageMin <= p.ageMax && p.budget && p.formats.length));
+  doc.querySelector('[name="stock"]').click();
+  function recommend(occasion, climate, age, budget) {
+    for (const value of [occasion, climate, age, budget]) {
+      doc.querySelector('.finder-options [data-value="' + value + '"]').click();
+    }
+    doc.querySelector('#finderSubmit').click();
+    return Array.from(doc.querySelectorAll('.finder-card .perfume-card__namelink'), a => new URL(a.href).searchParams.get('id'));
+  }
+  const fresh = recommend('oficina', 'calido', '18-25', 'alto');
+  assert.equal(fresh.length, 3);
+  assert.ok(fresh.includes('xerjoff-torino-21'));
+  assert.equal(doc.querySelectorAll('.finder-card .sold-badge').length, 3);
+  assert.equal(doc.querySelectorAll('.finder-card button').length, 0);
+  assert.match(doc.querySelector('.finder-match').textContent, /oficina, clima cálido, 18–25 años, presupuesto alto/);
+  doc.querySelector('[data-lang="en"]').click();
+  assert.equal(doc.querySelector('.finder-card .sold-badge').textContent, 'Sold out');
+  assert.match(doc.querySelector('.finder-match').textContent, /office wear/);
+  assert.equal(recommend('formal', 'frio', '46-99', 'alto')[0], 'dior-homme-intense');
+  assert.ok(doc.querySelector('.is-top .sold-badge'));
+  assert.equal(doc.querySelector('.is-top .decant-buy'), null);
+  assert.ok(recommend('noche', 'frio', '18-25', 'medio').includes('mancera-amore-caffe'));
+  const buttons = doc.querySelectorAll('.finder-card button[data-perfume="mancera-amore-caffe"]');
+  assert.deepEqual(Array.from(buttons, b => b.dataset.ml), ['3']);
+  buttons[0].click();
+  assert.equal(doc.querySelectorAll('#buyFormats button:disabled').length, 2);
+  assert.deepEqual(errors, []);
+});
+
+test('catálogo filtra sin duplicar tarjetas y agrega el pack completo al carrito',async()=>{
+  const {openPage, errors} = storefront();
   const dom = await openPage('/');
   try {
     const doc=dom.window.document;

@@ -34,7 +34,7 @@ button:disabled, .order-submit:disabled { opacity: .55; cursor: not-allowed; }
   z-index: 400;
   border-bottom: 1px solid #cba05254;
 }
-#inicio, #recomendador, #coleccion, #comprar, #informacion, #contacto, .shop-pack[id] { scroll-margin-top: 146px; }
+#inicio, #recomendador, #finderResult, #coleccion, #comprar, #informacion, #contacto, .shop-pack[id] { scroll-margin-top: 146px; }
 #inicio { scroll-margin-top: 185px; }
 .benefits, .masthead, #siteNav { margin: auto; display: grid; align-items: center; }
 .benefits {
@@ -248,7 +248,16 @@ button:disabled, .order-submit:disabled { opacity: .55; cursor: not-allowed; }
 #brands label, .shop-filters label:has([type=checkbox]) { flex-direction: row; align-items: center; cursor: pointer; }
 .shop-filters input[type=checkbox] { margin: .26rem 0; width: 16px; height: 16px; }
 .shop-filters .cart-btn { padding-inline: .5rem; }
-.perfume-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.45rem 1rem; }
+.perfume-grid { --catalog-columns: 4; display: grid; grid-template-columns: repeat(var(--catalog-columns), minmax(0, 1fr)); gap: 1.45rem 1rem; }
+.catalog-sold-heading {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font: 500 1.35rem var(--serif);
+  color: var(--ink-soft);
+}
+.catalog-sold-heading::after { content: ''; flex: 1; border-top: 1px solid var(--line-strong); }
 .perfume-grid .perfume-card, .related-card {
   border: 1px solid var(--line);
   border-radius: 6px;
@@ -265,6 +274,7 @@ button:disabled, .order-submit:disabled { opacity: .55; cursor: not-allowed; }
 .perfume-grid .badge { font-size: .68rem; padding: 0; border: 0; white-space: normal; }
 .shop-from { font-size: .79rem; color: var(--ink-soft); margin: auto 0 0; }
 .sold-badge { position: absolute; top: 10px; left: 10px; font-size: .75rem; background: #080808; color: var(--brass); padding: .25rem .6rem; border-radius: 4px; }
+.finder-card .sold-badge { pointer-events: none; }
 .perfume-grid .perfume-card__decants { margin-top: .6rem; padding-top: .65rem; }
 .perfume-grid .decant-list { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); }
 .perfume-grid .decant-buy { display: grid; justify-content: center; text-align: center; padding: .3rem 0; gap: 0; margin: 0; font-size: .78rem; }
@@ -349,7 +359,7 @@ button:disabled, .order-submit:disabled { opacity: .55; cursor: not-allowed; }
 .order-result { max-width: 42rem; margin: auto; }
 
 @media (max-width: 1240px) {
-  .perfume-grid { grid-template-columns: repeat(3, minmax(0,1fr)); }
+  .perfume-grid { --catalog-columns: 3; }
 }
 @media (max-width: 1070px) {
   #siteNav { font-size: .67rem; letter-spacing: .06em; gap: .95rem; }
@@ -358,7 +368,7 @@ button:disabled, .order-submit:disabled { opacity: .55; cursor: not-allowed; }
   .summary-panel .cart-line__total { grid-column: 2; }
 }
 @media (max-width: 970px) {
-  .perfume-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .perfume-grid { --catalog-columns: 2; }
   .catalog-layout { gap: 1.2rem; }
   .profiles a { aspect-ratio: 1.9; }
   .mast-actions { gap: .75rem; }

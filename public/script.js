@@ -174,35 +174,14 @@
     }
   }
 
-  /* ---------------------------------------------------------------------
-     7. Recomendador de perfumes (ocasión, clima, edad, presupuesto)
-     ---------------------------------------------------------------------
-     Es un motor de recomendación por reglas y pesos (content-based),
-     no un modelo entrenado: cada fragancia tiene "etiquetas" (ocasiones,
-     climas, rango de edad y presupuesto orientativo) y se compara contra
-     lo que elige la persona. Es determinista y explicable a propósito,
-     algo importante quando solo hay 11 productos en el catálogo.
-
-     budget usa tres niveles orientativos ("accesible", "medio", "alto")
-     según el posicionamiento habitual de cada fragancia en el mercado;
-     no son precios exactos ni implican una tienda o carrito.
-  */
-  /* Cada perfume trae su ficha en tres idiomas (es/en/pt): family, desc y
-     notes (top/heart/base). house, name y badge NO se traducen — son
-     nombres propios y abreviaturas de la industria, iguales en cualquier
-     idioma. Las notas se guardan como listas de materias primas (sin la
-     etiqueta "Salida/Top/Saída" incluida): esa etiqueta viene de I18N y
-     se arma en el momento, para no repetirla 11 veces por idioma. */
+  // Fichas iniciales para traducir el HTML estático y el asesor. La tienda
+  // carga los perfiles completos, precios y formatos desde /api/catalog.
   var PERFUMES = [
     {
       id: "dior-sauvage-edt",
       house: "Dior",
       name: "Sauvage",
       badge: "EDT",
-      occasions: ["diario", "oficina", "cita"],
-      climates: ["calido", "templado"],
-      ageMin: 18, ageMax: 45,
-      budget: "medio",
       prices: { 3: 6990, 5: 11490, 10: 19990 },
       i18n: {
         es: { family: "Aromática especiada", desc: "Fresca y versátil, con bergamota y una base mineral de ambroxán. Funciona casi cualquier día, de la oficina a una cita informal.",
@@ -218,10 +197,6 @@
       house: "Paco Rabanne",
       name: "Invictus Victory Elixir",
       badge: "Elixir",
-      occasions: ["noche", "cita", "formal"],
-      climates: ["frio", "templado"],
-      ageMin: 26, ageMax: 45,
-      budget: "medio",
       prices: { 3: 6990, 5: 11490, 10: 19990 },
       i18n: {
         es: { family: "Ambarada especiada", desc: "Un elixir denso de cardamomo, incienso y vainilla. Pensado para noches frías y ocasiones donde quieres notarse.",
@@ -237,10 +212,6 @@
       house: "Dior",
       name: "Homme Intense",
       badge: "EDP",
-      occasions: ["noche", "formal", "cita"],
-      climates: ["frio"],
-      ageMin: 26, ageMax: 60,
-      budget: "alto",
       prices: { 3: 9990, 5: 14990, 10: 26990 },
       i18n: {
         es: { family: "Floral amaderada", desc: "Iris polvoriento y un toque de cacao sobre cedro y vetiver. Elegante y algo golosa, ideal para eventos formales en climas fríos.",
@@ -256,10 +227,6 @@
       house: "Valentino",
       name: "Uomo Born in Roma Extradose",
       badge: "Extradose",
-      occasions: ["noche", "cita", "formal"],
-      climates: ["frio"],
-      ageMin: 25, ageMax: 45,
-      budget: "medio",
       prices: { 3: 6990, 5: 11490, 10: 19990 },
       i18n: {
         es: { family: "Fougère amaderada", desc: "La versión más intensa de Born in Roma: especias envolventes y lavandina sobre un fondo de vetiver y madera de guayaco, pensada para la noche.",
@@ -275,10 +242,6 @@
       house: "Jean Paul Gaultier",
       name: "Le Male Elixir",
       badge: "Elixir",
-      occasions: ["noche", "cita"],
-      climates: ["frio"],
-      ageMin: 25, ageMax: 45,
-      budget: "medio",
       prices: { 3: 6990, 5: 11490, 10: 19990 },
       i18n: {
         es: { family: "Oriental gourmand", desc: "Miel, benjuí, vainilla y tabaco. Envolvente y densa, perfecta para el invierno y las citas nocturnas.",
@@ -294,10 +257,6 @@
       house: "Jean Paul Gaultier",
       name: "Le Beau Le Parfum",
       badge: "Le Parfum",
-      occasions: ["diario", "cita", "noche"],
-      climates: ["calido"],
-      ageMin: 18, ageMax: 40,
-      budget: "medio",
       prices: { 3: 6990, 5: 11490, 10: 19990 },
       i18n: {
         es: { family: "Gourmand tropical", desc: "Piña y jengibre dan paso a un corazón de coco que domina toda la fragancia, apoyado por sándalo, ámbar y haba tonka. Una versión más madura del Le Beau original.",
@@ -313,10 +272,6 @@
       house: "Jean Paul Gaultier",
       name: "Le Male Le Parfum",
       badge: "Le Parfum",
-      occasions: ["noche", "cita", "formal"],
-      climates: ["frio", "templado"],
-      ageMin: 22, ageMax: 45,
-      budget: "medio",
       prices: { 3: 6990, 5: 11490, 10: 19990 },
       i18n: {
         es: { family: "Oriental especiada", desc: "Cardamomo especiado, lavanda e iris se funden en una base de vainilla y madera. El equilibrio clásico de la línea Le Male, en una versión más densa.",
@@ -332,10 +287,6 @@
       house: "Mancera",
       name: "Cedrat Boise",
       badge: "EDP",
-      occasions: ["diario", "oficina", "cita"],
-      climates: ["calido", "templado"],
-      ageMin: 22, ageMax: 45,
-      budget: "medio",
       prices: { 3: 6990, 5: 11490, 10: 19990 },
       i18n: {
         es: { family: "Cítrica amaderada", desc: "Cítricos de Sicilia sobre cedro y cuero. Fresca de día, con carácter suficiente para la oficina o una cita.",
@@ -348,8 +299,6 @@
     },
     {
       id: "mykonos-inferno", house: "Mykonos", name: "Inferno", badge: "",
-      occasions: ["diario", "oficina", "cita"], climates: ["calido", "templado"],
-      ageMin: 18, ageMax: 99, budget: "accesible",
       prices: { 3: 3990, 5: 5990, 10: 8990 },
       i18n: {
         "es": {
@@ -386,10 +335,6 @@
       house: "Mykonos",
       name: "Inception",
       badge: "EDP",
-      occasions: ["diario", "cita"],
-      climates: ["calido"],
-      ageMin: 18, ageMax: 30,
-      budget: "accesible",
       prices: { 3: 3990, 5: 5990, 10: 8990 },
       i18n: {
         es: { family: "Floral acuática", desc: "Naranja, té negro y almizcle. Ligera, luminosa y fácil de llevar en climas cálidos.",
@@ -405,10 +350,6 @@
       house: "Azzaro",
       name: "The Most Wanted Intense",
       badge: "EDP Intense",
-      occasions: ["diario", "noche", "cita"],
-      climates: ["templado", "frio"],
-      ageMin: 18, ageMax: 35,
-      budget: "medio",
       prices: { 3: 7490, 5: 11990, 10: 20990 },
       i18n: {
         es: { family: "Amaderada gourmand", desc: "Cardamomo especiado que da paso a un corazón de toffee casi comestible, sobre una base de ámbar amaderado. Dulce, pero sin resultar empalagosa.",
@@ -424,10 +365,6 @@
       house: "French Avenue",
       name: "Liquid Brun",
       badge: "EDP",
-      occasions: ["noche", "cita"],
-      climates: ["frio"],
-      ageMin: 20, ageMax: 45,
-      budget: "accesible",
       prices: { 3: 3990, 5: 5990, 10: 8990 },
       i18n: {
         es: { family: "Oriental especiada", desc: "Canela y cardamomo se encuentran con vainilla bourbon y praliné, sobre una base de ámbar y madera de guayaco. Cálida, dulce y de larga duración.",
@@ -598,6 +535,7 @@
       "shop.from": "Desde {0} · 3 ml · {1}",
       "shop.available": "Disponible",
       "shop.sold": "Agotado",
+      "shop.soldGroup": "Fragancias agotadas",
       "shop.error": "No pudimos cargar el catálogo. Recarga la página para volver a intentar.",
       "shop.advisorIntro": "UN PERFUME. MUCHAS POSIBILIDADES.",
       "shop.hero1": "Tu próximo aroma",
@@ -687,6 +625,7 @@
       "finder.submit": "Ver mi recomendación", "finder.reset": "Volver a empezar",
       "finder.hintIncomplete": "Elige una opción en cada pregunta para activar el botón.",
       "finder.hintComplete": "Todo listo. Pulsa el botón para ver tu recomendación.",
+      "finder.loading": "Cargando el catálogo…",
       "finder.resultLead": "Según lo que elegiste, esta es tu mejor opción del catálogo — con dos alternativas más por si quieres comparar.",
       "finder.top": "Tu mejor opción", "finder.alsoLike": "También te podría interesar",
       "finder.matchPrefix": "Coincide en ",
@@ -925,6 +864,7 @@
       "shop.from": "From {0} · 3 ml · {1}",
       "shop.available": "Available",
       "shop.sold": "Sold out",
+      "shop.soldGroup": "Sold-out fragrances",
       "shop.error": "Could not load the catalog. Reload the page to try again.",
       "shop.advisorIntro": "ONE FRAGRANCE. MANY POSSIBILITIES.",
       "shop.hero1": "Your next fragrance",
@@ -1014,6 +954,7 @@
       "finder.submit": "See my recommendation", "finder.reset": "Start over",
       "finder.hintIncomplete": "Choose an option in each question to enable the button.",
       "finder.hintComplete": "All set. Tap the button to see your recommendation.",
+      "finder.loading": "Loading the catalog…",
       "finder.resultLead": "Based on what you chose, here's your best match in the catalog — plus two alternatives to compare.",
       "finder.top": "Your best match", "finder.alsoLike": "You might also like",
       "finder.matchPrefix": "Matches ",
@@ -1252,6 +1193,7 @@
       "shop.from": "Desde {0} · 3 ml · {1}",
       "shop.available": "Disponível",
       "shop.sold": "Esgotado",
+      "shop.soldGroup": "Fragrâncias esgotadas",
       "shop.error": "Não foi possível carregar o catálogo. Recarrega a página para tentar novamente.",
       "shop.advisorIntro": "UM PERFUME. MUITAS POSSIBILIDADES.",
       "shop.hero1": "O teu próximo perfume",
@@ -1341,6 +1283,7 @@
       "finder.submit": "Ver a minha recomendação", "finder.reset": "Recomeçar",
       "finder.hintIncomplete": "Escolhe uma opção em cada pergunta para ativar o botão.",
       "finder.hintComplete": "Tudo pronto. Carrega no botão para ver a tua recomendação.",
+      "finder.loading": "A carregar o catálogo…",
       "finder.resultLead": "Com base no que escolheste, esta é a tua melhor opção do catálogo — com mais duas alternativas para comparares.",
       "finder.top": "A tua melhor opção", "finder.alsoLike": "Também te pode interessar",
       "finder.matchPrefix": "Coincide em ",
@@ -1493,12 +1436,24 @@
 
   if (finderForm && finderSubmit && finderResult) {
     var finderState = { occasion: null, climate: null, age: null, budget: null };
+    let catalogLoaded = false;
+
+    // Usa la misma respuesta que la cuadrícula, sin aplicar los filtros de la tienda.
+    window.UPerfumes.setCatalog = function (products) {
+      PERFUMES.splice(0, PERFUMES.length, ...Object.values(products));
+      catalogLoaded = true;
+      checkComplete();
+    };
 
     function checkComplete() {
       var complete =
         finderState.occasion && finderState.climate && finderState.age && finderState.budget;
-      finderSubmit.disabled = !complete;
-      finderHint.textContent = complete ? t("finder.hintComplete") : t("finder.hintIncomplete");
+      finderSubmit.disabled = !complete || !catalogLoaded || !PERFUMES.length;
+      localize(finderHint, function () {
+        if (!catalogLoaded) return t("finder.loading");
+        if (!PERFUMES.length) return t("shop.error");
+        return complete ? t("finder.hintComplete") : t("finder.hintIncomplete");
+      });
     }
 
     // Delegación de clics para los cuatro grupos de opciones (radiogroups)
@@ -1535,13 +1490,17 @@
     function scorePerfume(p) {
       var score = 0;
       var matched = [];
+      // En empates, prioriza el perfil más específico para la ocasión y el clima.
+      var specificity = 0;
 
       if (finderState.occasion && p.occasions.indexOf(finderState.occasion) !== -1) {
         score += 3;
+        specificity += 1 / p.occasions.length;
         matched.push(fieldLabel("occasion", finderState.occasion));
       }
       if (finderState.climate && p.climates.indexOf(finderState.climate) !== -1) {
         score += 3;
+        specificity += 1 / p.climates.length;
         matched.push(fieldLabel("climate", finderState.climate));
       }
       if (finderState.age) {
@@ -1555,7 +1514,7 @@
         if (bScore >= 2) matched.push(fieldLabel("budget", finderState.budget));
       }
 
-      return { perfume: p, score: score, matched: matched };
+      return { perfume: p, score: score, specificity: specificity, matched: matched };
     }
 
     function cardMarkup(entry, index, isTop) {
@@ -1564,6 +1523,7 @@
       var matchText = entry.matched.length
         ? t("finder.matchPrefix") + entry.matched.join(", ") + "."
         : t("finder.matchNone");
+      var formats = p.available ? p.formats.filter(format => format.available) : p.formats;
 
       return (
         '<article class="finder-card' + (isTop ? " is-top" : "") + '" style="--i:' + index + '">' +
@@ -1571,6 +1531,7 @@
           '<a class="perfume-card__imglink" href="producto.html?id=' + p.id + '">' +
           '<div class="perfume-card__image">' +
             '<img src="images/' + p.id + '.jpg" alt="' + t("bottleAlt") + p.house + " " + p.name + '" loading="lazy">' +
+            (p.available ? "" : '<span class="sold-badge">' + t("shop.sold") + '</span>') +
             '<div class="image-placeholder">' +
               '<svg class="placeholder-icon" viewBox="0 0 48 64" fill="none" aria-hidden="true"><path d="M18 8H30V16C30 16 38 21 38 31V56C38 59 35.5 61 33 61H15C12.5 61 10 59 10 56V31C10 21 18 16 18 16V8Z" stroke="currentColor" stroke-width="1.4"/><path d="M15 4H33V8H15V4Z" stroke="currentColor" stroke-width="1.4"/></svg>' +
               "<p>" + t("collection.imgPlaceholder") + "</p>" +
@@ -1583,12 +1544,13 @@
           '<p class="perfume-card__family">' + f.family + "</p>" +
           '<p class="perfume-card__desc">' + f.desc + "</p>" +
           '<div class="perfume-card__decants">' +
-            '<p class="decants-label">' + t("collection.decantsLabel") + "</p>" +
+            '<p class="decants-label">' + t(p.available ? "collection.decantsLabel" : "shop.price") + "</p>" +
             '<ul class="decant-list">' +
-              [3, 5, 10].filter(ml => !p.formats || p.formats.some(f => f.ml === ml && f.available))
-                .map(ml => '<li><button type="button" class="decant-buy" data-perfume="' + p.id + '" data-ml="' + ml +
-                  '"><span class="decant-ml">' + ml + ' ml</span><span class="decant-price">' +
-                  formatCLP(p.prices[ml]) + '</span></button></li>').join("") +
+              formats.map(function ({ ml, price }) {
+                const label = '<span class="decant-ml">' + ml + ' ml</span><span class="decant-price">' + formatCLP(price) + '</span>';
+                if (!p.available) return '<li class="finder-price">' + label + '</li>';
+                return '<li><button type="button" class="decant-buy" data-perfume="' + p.id + '" data-ml="' + ml + '">' + label + '</button></li>';
+              }).join("") +
             "</ul>" +
           "</div>" +
           '<p class="perfume-card__notes"><strong>' + t("collection.notesTop") + "</strong> " + f.notes.top +
@@ -1599,9 +1561,9 @@
       );
     }
 
-    function renderResults() {
-      var ranked = PERFUMES.filter(p => p.available !== false).map(scorePerfume).sort(function (a, b) {
-        return b.score - a.score;
+    function renderResults(scroll = true) {
+      var ranked = PERFUMES.map(scorePerfume).sort(function (a, b) {
+        return b.score - a.score || b.specificity - a.specificity;
       });
       var top3 = ranked.slice(0, 3);
 
@@ -1616,8 +1578,12 @@
 
       finderResult.querySelectorAll(".perfume-card__image img").forEach(bindImageFallback);
 
-      finderResult.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth", block: "start" });
+      if (scroll) finderResult.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth", block: "start" });
     }
+
+    document.addEventListener("uperfumes:languagechange", function () {
+      if (!finderResult.hidden) renderResults(false);
+    });
 
     finderForm.addEventListener("submit", function (e) {
       e.preventDefault();
@@ -1761,8 +1727,8 @@
   }
 
   function openBuy(perfumeId, ml) {
-    var perfume = PERFUMES.filter(function (p) { return p.id === perfumeId; })[0];
-    if (!perfume || !buyPanel || perfume.formats?.some(format => format.ml === ml && !format.available)) return;
+    const perfume = PERFUMES.find(p => p.id === perfumeId);
+    if (!buyPanel || !perfume?.formats?.some(format => format.ml === ml && format.available)) return;
 
     renderBuyPanel(perfume, ml);
 
@@ -1933,11 +1899,6 @@
     if (themeToggle) {
       var isLightNow = document.documentElement.getAttribute("data-theme") === "light";
       themeToggle.setAttribute("aria-label", t(isLightNow ? "themeToggleDark" : "themeToggleLight"));
-    }
-
-    // Si el recomendador ya tiene un resultado visible, se re-dibuja en el nuevo idioma
-    if (finderResult && !finderResult.hidden) {
-      renderResults();
     }
 
     // Si el panel de compra ya tiene un producto activo, se re-dibuja también

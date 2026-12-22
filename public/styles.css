@@ -528,7 +528,7 @@ h2{
   flex-direction: column;
   gap: .3rem;
 }
-.decant-buy{
+.decant-buy, .finder-price{
   display: flex;
   width: 100%;
   align-items: baseline;
