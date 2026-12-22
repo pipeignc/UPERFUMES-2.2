@@ -6,7 +6,7 @@ const usersDb = require("../db/users");
 
 const router = express.Router();
 const derive = promisify(scrypt);
-const { readSession, setCookie, startSession } = require("../services/session");
+const { readSession, setCookie, startSession, checkCsrf, exposeCsrf } = require("../services/session");
 const { personalData, deliveryData, profile } = require("../services/profile");
 const { listForAccount } = require("../services/orders");
 const dummySalt = randomBytes(16);
@@ -14,26 +14,18 @@ const hashPassword = (password, salt) => derive(password, salt, 64, {
   N: 32768, r: 8, p: 3, maxmem: 64 * 1024 * 1024
 });
 const validPassword = value => typeof value === "string" && value.length >= 8 && value.length <= 128;
+const validNewPassword = value => validPassword(value) && Array.from(value).length >= 15;
 
-router.use((req, res, next) => {
-  res.set("Cache-Control", "no-store");
-  if (req.method === "POST") {
-    const origin = req.get("origin");
-    const allowed = [req.protocol + "://" + req.get("host")];
-    if (process.env.PUBLIC_BASE_URL) allowed.push(new URL(process.env.PUBLIC_BASE_URL).origin);
-    if (!req.is("application/json") || !req.body || Array.isArray(req.body) || (origin && !allowed.includes(origin)) || req.get("sec-fetch-site") === "cross-site")
-      return res.status(403).json({ error: "request" });
-  }
-  next();
-});
 router.get("/session", (req, res) => {
   const session = readSession(req);
+  if (session) exposeCsrf(req, res);
   res.json({ user: session ? profile(usersDb(), session.id) : null });
 });
 
 router.get("/checkout", (req, res) => {
   const session = readSession(req);
   if (!session) return res.json({ accountKey: null });
+  exposeCsrf(req, res);
   const details = usersDb().prepare(`
     SELECT email, full_name AS fullName, address, commune, region
     FROM profiles JOIN users ON users.id = profiles.user_id
@@ -51,16 +43,17 @@ function authenticate(register) {
     try {
       const email = typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : "";
       const password = req.body?.password;
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(email) || email.length > 254 || !validPassword(password))
+      if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(email) || (!register && !validPassword(password)))
         return res.status(400).json({ error: "invalid" });
 
+      if (register && !validNewPassword(password)) return res.status(400).json({ error: "passwordHint" });
       const personal = register ? personalData(req.body) : {};
       const delivery = register ? deliveryData(req.body) : {};
       if (personal.error || delivery.error)
         return res.status(400).json({ error: personal.error || delivery.error });
 
       const db = usersDb();
-      const user = register ? null : db.prepare("SELECT * FROM users WHERE email = ?").get(email);
+      const user = register ? null : db.prepare("SELECT id, salt, password_hash FROM users WHERE email = ?").get(email);
       const salt = register ? randomBytes(16) : user?.salt || dummySalt;
       const hash = await hashPassword(password, salt);
       if (!register && (!user || !timingSafeEqual(user.password_hash, hash)))
@@ -89,6 +82,7 @@ function authenticate(register) {
 }
 router.post("/register", attempts, authenticate(true));
 router.post("/login", attempts, authenticate(false));
+router.use(checkCsrf);
 router.post("/logout", (req, res) => {
   const session = readSession(req);
   if (session) usersDb().prepare("DELETE FROM sessions WHERE token_hash = ?").run(session.tokenHash);
@@ -146,7 +140,7 @@ router.post("/sessions/close-others", (req, res) => {
 router.post("/password", attempts, async (req, res, next) => {
   try {
     const { currentPassword, newPassword } = req.body;
-    if (!validPassword(currentPassword) || !validPassword(newPassword) || currentPassword === newPassword)
+    if (!validPassword(currentPassword) || !validNewPassword(newPassword) || currentPassword === newPassword)
       return res.status(400).json({ error: "badPassword" });
     const db = usersDb();
     const id = req.session.id;

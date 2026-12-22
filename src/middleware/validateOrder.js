@@ -1,44 +1,30 @@
 const { body, validationResult } = require("express-validator");
-const { getPrice } = require("../data/catalog");
 
-const VALID_ML = [3, 5, 10];
-const MAX_LINES = 20;
-const MAX_QTY = 10;
+const { MAX_LINES, MAX_QTY, validItem } = require("../utils/orderItems");
 
 const createOrderRules = [
   body("items")
     .isArray({ min: 1, max: MAX_LINES })
-    .withMessage(`El pedido debe tener entre 1 y ${MAX_LINES} productos.`),
-  body("items.*.perfumeId")
-    .isString().trim().notEmpty()
-    .withMessage("Falta el perfume en uno de los productos."),
-  body("items.*.ml")
-    .isInt().withMessage("El formato (ml) no es válido.")
-    .toInt()
-    .custom((value) => VALID_ML.includes(value))
-    .withMessage("El formato debe ser 3, 5 o 10 ml."),
-  body("items.*.qty")
-    .isInt({ min: 1, max: MAX_QTY })
-    .withMessage(`La cantidad debe estar entre 1 y ${MAX_QTY}.`)
-    .toInt(),
-  body("items.*")
-    .custom((item) => getPrice(item && item.perfumeId, item && Number(item.ml)) !== null)
-    .withMessage("Perfume o formato (ml) no válido."),
+    .withMessage(`El pedido debe tener entre 1 y ${MAX_LINES} productos.`)
+    .bail()
+    .custom(items => items.every(validItem))
+    .withMessage("Perfume, formato o cantidad no válidos."),
+  body("region").isString().isLength({ min: 1, max: 80 }).withMessage("Región no válida."),
   body("customerName")
-    .isString().trim().isLength({ min: 2, max: 120 })
+    .isString().withMessage("Se esperaba un texto.").bail().trim().isLength({ min: 2, max: 120 })
     .withMessage("El nombre debe tener entre 2 y 120 caracteres."),
   body("customerEmail")
-    .isEmail().withMessage("El correo no es válido.")
+    .isString().isLength({ max: 254 }).isEmail().withMessage("El correo no es válido.").bail()
     .normalizeEmail(),
   body("deliveryAddress")
-    .isString().trim().isLength({ min: 5, max: 400 })
+    .isString().withMessage("Se esperaba un texto.").bail().trim().isLength({ min: 5, max: 400 })
     .withMessage("La dirección debe tener entre 5 y 400 caracteres."),
   body("notes")
-    .optional({ checkFalsy: true })
-    .isString().trim().isLength({ max: 400 })
+    .optional()
+    .isString().withMessage("Se esperaba un texto.").bail().trim().isLength({ max: 400 })
     .withMessage("Las notas no pueden superar los 400 caracteres."),
   body("paymentMethod")
-    .isIn(["webpay", "transferencia"])
+    .custom(value => ["webpay", "transferencia"].includes(value))
     .withMessage("Método de pago no válido.")
 ];
 

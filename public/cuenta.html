@@ -31,7 +31,7 @@
         </label>
         <label><span data-i18n="account.password">Contraseña</span>
           <input name="password" type="password" autocomplete="current-password" required minlength="8" maxlength="128" aria-describedby="passwordHint">
-          <small id="passwordHint" data-i18n="account.passwordHint" hidden>Usa entre 8 y 128 caracteres.</small>
+          <small id="passwordHint" data-i18n="account.passwordHint" hidden>Usa entre 15 y 128 caracteres.</small>
         </label>
       </div>
       <fieldset id="registration" disabled hidden>
@@ -170,13 +170,13 @@
               <input name="currentPassword" type="password" autocomplete="current-password" minlength="8" maxlength="128" required>
             </label>
             <label><span data-i18n="account.next">Nueva contraseña</span>
-              <input name="newPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
+              <input name="newPassword" type="password" autocomplete="new-password" minlength="15" maxlength="128" required>
             </label>
             <label><span data-i18n="account.repeat">Repite la nueva contraseña</span>
-              <input name="repeat" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
+              <input name="repeat" type="password" autocomplete="new-password" minlength="15" maxlength="128" required>
             </label>
           </div>
-          <small data-i18n="account.passwordInfo">Usa de 8 a 128 caracteres. Al cambiarla, se cerrarán tus otras sesiones.</small>
+          <small data-i18n="account.passwordInfo">Usa de 15 a 128 caracteres. Al cambiarla, se cerrarán tus otras sesiones.</small>
           <button class="cart-btn cart-btn--ghost" data-i18n="account.changePassword">Cambiar contraseña</button>
         </form>
         <button class="account-link-text" id="revoke" data-i18n="account.close">Cerrar sesión en otros dispositivos</button>

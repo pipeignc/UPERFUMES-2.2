@@ -1,7 +1,7 @@
 const path = require("path");
 const express = require("express");
 const cors = require("cors");
-const helmet = require("helmet");
+const { securityHeaders, noStore, jsonApi } = require("./middleware/security");
 const rateLimit = require("express-rate-limit");
 
 const ordersRouter = require("./routes/orders");
@@ -10,32 +10,23 @@ const errorHandler = require("./middleware/errorHandler");
 
 const app = express();
 
-// Detrás del proxy de un hosting (Railway, Render, Fly.io…) la IP real de
-// cada cliente llega en X-Forwarded-For. Sin esto, TODOS los clientes se
-// verían con la IP del proxy y el límite de pedidos de más abajo se
-// repartiría entre todos en vez de aplicarse a cada persona.
-// TRUST_PROXY = cuántos proxies hay delante (1 en la mayoría de los hostings;
-// 0 si corres el servidor directo a internet o en tu computador).
-app.set("trust proxy", Number(process.env.TRUST_PROXY ?? 1));
+// Por defecto solo se confía en el proxy local de la tienda.
+app.set("trust proxy", process.env.TRUST_PROXY === undefined ? "loopback" : Number(process.env.TRUST_PROXY));
+app.set("json escape", true);
+app.use(securityHeaders());
+app.use(["/api", "/webpay", "/asesor/api", "/confirmacion.html"], noStore);
 
-app.use(
-  helmet({
-    // El formulario de pago de Transbank se abre en SU propia página (nos
-    // redirige fuera del sitio), así que no necesitamos relajar la CSP
-    // para incrustar nada de ellos acá.
-    contentSecurityPolicy: false
-  })
-);
-
-app.use(
-  cors({
-    origin: process.env.ALLOWED_ORIGIN || "*",
-    methods: ["GET", "POST"]
-  })
-);
+// Solo se admite lectura pública desde el origen configurado explícitamente.
+const allowedOrigin = process.env.ALLOWED_ORIGIN;
+if (allowedOrigin && allowedOrigin !== "*") {
+  app.use(["/api/catalog", "/api/shipping"], cors({
+    origin: new URL(allowedOrigin).origin, methods: ["GET"]
+  }));
+}
 
 app.use(express.json({ limit: "100kb" }));
-app.use(express.urlencoded({ extended: true, limit: "100kb" }));
+app.use(["/api", "/asesor/api"], jsonApi);
+app.use("/webpay/retorno", express.urlencoded({ extended: false, limit: "8kb", parameterLimit: 12 }));
 
 // Transbank llama a /webpay/retorno hasta un par de veces en algunos casos
 // de reintento; igual conviene no dejar el endpoint de crear pedidos abierto

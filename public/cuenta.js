@@ -9,6 +9,7 @@
   const nav = document.querySelectorAll("[data-panel]");
   const status = byId("authStatus");
   let account = null;
+  let csrfToken = "";
   let registering = false;
   let busy = false;
   let timer;
@@ -32,6 +33,7 @@
     byId("access").classList.toggle("registering", register);
     byId("registration").disabled = byId("registration").hidden = !register;
     byId("passwordHint").hidden = !register;
+    form.elements.password.minLength = register ? 15 : 8;
     form.elements.password.autocomplete = register ? "new-password" : "current-password";
     form.elements.password.value = "";
     label(byId("accountTitle"), register ? "register" : "login");
@@ -85,6 +87,7 @@
     try {
       const headers = {};
       if (account) headers["X-Account-Key"] = account.accountKey;
+      if (body && csrfToken) headers["X-CSRF-Token"] = csrfToken;
       if (body) headers["Content-Type"] = "application/json";
       const result = await fetch("/api/account/" + action, {
         method: body ? "POST" : "GET", headers, body: JSON.stringify(body)
@@ -95,6 +98,8 @@
         notify(data.error || "error");
         return;
       }
+      if (result.headers.has("X-CSRF-Token")) csrfToken = result.headers.get("X-CSRF-Token");
+      if (action === "logout") csrfToken = "";
       done(data);
       if (message) notify(message);
     } catch {

@@ -61,10 +61,10 @@
       var unit = product.prices[ml];
       img.alt = (window.UPerfumes ? window.UPerfumes.t("bottleAlt") : "Frasco de ") + product.house + " " + product.name;
       el("orderHouse").textContent = product.house;
-      el("orderName").innerHTML =
-        product.name + (product.badge ? ' <span class="badge">' + product.badge + "</span>" : "");
-      el("orderPrice").innerHTML =
-        ml + " ml" + (qty > 1 ? " × " + qty : "") + " — <strong>" + formatCLP(unit * qty) + "</strong>";
+      window.UPerfumes.renderName(el("orderName"), product);
+      const total = document.createElement("strong");
+      total.textContent = formatCLP(unit * qty);
+      el("orderPrice").replaceChildren(ml + " ml" + (qty > 1 ? " × " + qty : "") + " — ", total);
 
       el("orderSummary").hidden = false;
       el("orderForm").hidden = false;

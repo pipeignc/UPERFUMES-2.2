@@ -89,9 +89,13 @@ function migrateLegacyOrders() {
       INSERT INTO order_items (order_id, perfume_id, house, name, badge, ml, qty, unit_price)
       SELECT id, perfume_id, house, name, badge, ml, 1, amount FROM orders
     `);
-    for (const col of ["perfume_id", "house", "name", "badge", "ml"]) {
-      db.exec(`ALTER TABLE orders DROP COLUMN ${col}`);
-    }
+    db.exec(`
+      ALTER TABLE orders DROP COLUMN perfume_id;
+      ALTER TABLE orders DROP COLUMN house;
+      ALTER TABLE orders DROP COLUMN name;
+      ALTER TABLE orders DROP COLUMN badge;
+      ALTER TABLE orders DROP COLUMN ml;
+    `);
   });
   migrate();
 }
@@ -102,6 +106,7 @@ const orderColumns = db.prepare('PRAGMA table_info(orders)').all().map(c => c.na
 if (!orderColumns.includes('shipping_amount')) db.exec('ALTER TABLE orders ADD COLUMN shipping_amount INTEGER NOT NULL DEFAULT 0');
 if (!orderColumns.includes('shipping_region')) db.exec("ALTER TABLE orders ADD COLUMN shipping_region TEXT NOT NULL DEFAULT ''");
 
+if (!orderColumns.includes('receipt_hash')) db.exec('ALTER TABLE orders ADD COLUMN receipt_hash TEXT');
 if (!orderColumns.includes('account_key')) db.exec('ALTER TABLE orders ADD COLUMN account_key TEXT');
 db.exec('CREATE INDEX IF NOT EXISTS orders_by_account ON orders(account_key, id)');
 

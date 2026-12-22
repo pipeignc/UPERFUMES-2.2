@@ -472,7 +472,7 @@
       "account.current": "Contraseña actual",
       "account.next": "Nueva contraseña",
       "account.repeat": "Repite la nueva contraseña",
-      "account.passwordInfo": "Usa de 8 a 128 caracteres. Al cambiarla, se cerrarán tus otras sesiones.",
+      "account.passwordInfo": "Usa de 15 a 128 caracteres. Al cambiarla, se cerrarán tus otras sesiones.",
       "account.close": "Cerrar sesión en otros dispositivos",
       "account.closed": "Se cerraron las otras sesiones.",
       "account.saved": "Cambios guardados.",
@@ -485,7 +485,7 @@
       "account.expired": "Tu sesión cambió o caducó. Vuelve a iniciar sesión.",
       "account.mismatch": "Las contraseñas nuevas no coinciden.",
       "account.wrongPassword": "La contraseña actual es incorrecta.",
-      "account.badPassword": "Elige una contraseña diferente de 8 a 128 caracteres.",
+      "account.badPassword": "Elige una contraseña diferente de 15 a 128 caracteres.",
       "account.shipping": "Despacho",
       "account.pending": "Pendiente",
       "account.pending_transfer": "Transferencia pendiente",
@@ -500,7 +500,7 @@
       "account.register": "Crear cuenta",
       "account.email": "Correo electrónico",
       "account.password": "Contraseña",
-      "account.passwordHint": "Usa entre 8 y 128 caracteres.",
+      "account.passwordHint": "Usa entre 15 y 128 caracteres.",
       "account.new": "Crear una cuenta",
       "account.existing": "Ya tengo una cuenta",
       "account.logout": "Cerrar sesión",
@@ -801,7 +801,7 @@
       "account.current": "Current password",
       "account.next": "New password",
       "account.repeat": "Confirm new password",
-      "account.passwordInfo": "Use 8 to 128 characters. Changing your password signs you out on other devices.",
+      "account.passwordInfo": "Use 15 to 128 characters. Changing your password signs you out on other devices.",
       "account.close": "Sign out on other devices",
       "account.closed": "Signed out on all other devices.",
       "account.saved": "Changes saved.",
@@ -814,7 +814,7 @@
       "account.expired": "Your session changed or expired. Please sign in again.",
       "account.mismatch": "The new passwords do not match.",
       "account.wrongPassword": "The current password is incorrect.",
-      "account.badPassword": "Choose a different password with 8 to 128 characters.",
+      "account.badPassword": "Choose a different password with 15 to 128 characters.",
       "account.shipping": "Shipping",
       "account.pending": "Pending",
       "account.pending_transfer": "Awaiting bank transfer",
@@ -829,7 +829,7 @@
       "account.register": "Create account",
       "account.email": "Email address",
       "account.password": "Password",
-      "account.passwordHint": "Use 8 to 128 characters.",
+      "account.passwordHint": "Use 15 to 128 characters.",
       "account.new": "Create an account",
       "account.existing": "I already have an account",
       "account.logout": "Sign out",
@@ -1130,7 +1130,7 @@
       "account.current": "Palavra-passe atual",
       "account.next": "Nova palavra-passe",
       "account.repeat": "Repete a nova palavra-passe",
-      "account.passwordInfo": "Usa entre 8 e 128 caracteres. Ao alterar a palavra-passe, as outras sessões serão terminadas.",
+      "account.passwordInfo": "Usa entre 15 e 128 caracteres. Ao alterar a palavra-passe, as outras sessões serão terminadas.",
       "account.close": "Terminar sessão nos outros dispositivos",
       "account.closed": "As outras sessões foram terminadas.",
       "account.saved": "Alterações guardadas.",
@@ -1143,7 +1143,7 @@
       "account.expired": "A sessão mudou ou expirou. Volta a iniciar sessão.",
       "account.mismatch": "As novas palavras-passe não coincidem.",
       "account.wrongPassword": "A palavra-passe atual está incorreta.",
-      "account.badPassword": "Escolhe uma palavra-passe diferente com 8 a 128 caracteres.",
+      "account.badPassword": "Escolhe uma palavra-passe diferente com 15 a 128 caracteres.",
       "account.shipping": "Portes",
       "account.pending": "Pendente",
       "account.pending_transfer": "Transferência pendente",
@@ -1158,7 +1158,7 @@
       "account.register": "Criar conta",
       "account.email": "Endereço de e-mail",
       "account.password": "Palavra-passe",
-      "account.passwordHint": "Usa entre 8 e 128 caracteres.",
+      "account.passwordHint": "Usa entre 15 e 128 caracteres.",
       "account.new": "Criar uma conta",
       "account.existing": "Já tenho uma conta",
       "account.logout": "Terminar sessão",
@@ -1410,6 +1410,25 @@
     return p.i18n[currentLang] || p.i18n.es;
   }
 
+  function renderName(element, product) {
+    element.textContent = product.name;
+    if (!product.badge) return;
+    const badge = document.createElement("span");
+    badge.className = "badge";
+    badge.textContent = product.badge;
+    element.append(" ", badge);
+  }
+
+  function renderNotes(element, notes) {
+    element.replaceChildren();
+    for (const [key, label] of [["top", "notesTop"], ["heart", "notesHeart"], ["base", "notesBase"]]) {
+      if (element.childNodes.length) element.append(" · ");
+      const title = document.createElement("strong");
+      title.textContent = t("collection." + label);
+      element.append(title, " " + notes[key]);
+    }
+  }
+
   // FIELD_LABELS ya no es un objeto fijo: se arma leyendo I18N en el
   // idioma actual, así el texto "Coincide en ..." del recomendador
   // cambia de idioma junto con el resto de la página.
@@ -1420,7 +1439,7 @@
   // Lo que comparten las demás páginas (cart.js, producto.js, checkout.js):
   // textos traducidos, fichas de los perfumes y el idioma actual.
   window.UPerfumes = {
-    localize, shopText,
+    localize, shopText, renderName, renderNotes,
     PERFUMES: PERFUMES,
     t: t,
     pf: pf,
@@ -1517,7 +1536,8 @@
       return { perfume: p, score: score, specificity: specificity, matched: matched };
     }
 
-    function cardMarkup(entry, index, isTop) {
+    function cardMarkup(entry, isTop) {
+      const esc = window.UPCart.escapeHTML;
       var p = entry.perfume;
       var f = pf(p);
       var matchText = entry.matched.length
@@ -1526,36 +1546,36 @@
       var formats = p.available ? p.formats.filter(format => format.available) : p.formats;
 
       return (
-        '<article class="finder-card' + (isTop ? " is-top" : "") + '" style="--i:' + index + '">' +
+        '<article class="finder-card' + (isTop ? " is-top" : "") + '">' +
           '<p class="finder-card__tag">' + (isTop ? t("finder.top") : t("finder.alsoLike")) + "</p>" +
-          '<a class="perfume-card__imglink" href="producto.html?id=' + p.id + '">' +
+          '<a class="perfume-card__imglink" href="producto.html?id=' + esc(p.id) + '">' +
           '<div class="perfume-card__image">' +
-            '<img src="images/' + p.id + '.jpg" alt="' + t("bottleAlt") + p.house + " " + p.name + '" loading="lazy">' +
+            '<img src="images/' + esc(p.id) + '.jpg" alt="' + t("bottleAlt") + esc(p.house) + " " + esc(p.name) + '" loading="lazy">' +
             (p.available ? "" : '<span class="sold-badge">' + t("shop.sold") + '</span>') +
             '<div class="image-placeholder">' +
               '<svg class="placeholder-icon" viewBox="0 0 48 64" fill="none" aria-hidden="true"><path d="M18 8H30V16C30 16 38 21 38 31V56C38 59 35.5 61 33 61H15C12.5 61 10 59 10 56V31C10 21 18 16 18 16V8Z" stroke="currentColor" stroke-width="1.4"/><path d="M15 4H33V8H15V4Z" stroke="currentColor" stroke-width="1.4"/></svg>' +
               "<p>" + t("collection.imgPlaceholder") + "</p>" +
-              "<code>images/" + p.id + ".jpg</code>" +
+              "<code>images/" + esc(p.id) + ".jpg</code>" +
               "<span>" + t("collection.imgSize") + "</span>" +
             "</div>" +
           "</div></a>" +
-          '<p class="perfume-card__house">' + p.house + "</p>" +
-          '<h3 class="perfume-card__name"><a class="perfume-card__namelink" href="producto.html?id=' + p.id + '">' + p.name + ' <span class="badge">' + p.badge + "</span></a></h3>" +
-          '<p class="perfume-card__family">' + f.family + "</p>" +
-          '<p class="perfume-card__desc">' + f.desc + "</p>" +
+          '<p class="perfume-card__house">' + esc(p.house) + "</p>" +
+          '<h3 class="perfume-card__name"><a class="perfume-card__namelink" href="producto.html?id=' + esc(p.id) + '">' + esc(p.name) + ' <span class="badge">' + esc(p.badge) + "</span></a></h3>" +
+          '<p class="perfume-card__family">' + esc(f.family) + "</p>" +
+          '<p class="perfume-card__desc">' + esc(f.desc) + "</p>" +
           '<div class="perfume-card__decants">' +
             '<p class="decants-label">' + t(p.available ? "collection.decantsLabel" : "shop.price") + "</p>" +
             '<ul class="decant-list">' +
               formats.map(function ({ ml, price }) {
-                const label = '<span class="decant-ml">' + ml + ' ml</span><span class="decant-price">' + formatCLP(price) + '</span>';
+                const label = '<span class="decant-ml">' + esc(ml) + ' ml</span><span class="decant-price">' + formatCLP(price) + '</span>';
                 if (!p.available) return '<li class="finder-price">' + label + '</li>';
-                return '<li><button type="button" class="decant-buy" data-perfume="' + p.id + '" data-ml="' + ml + '">' + label + '</button></li>';
+                return '<li><button type="button" class="decant-buy" data-perfume="' + esc(p.id) + '" data-ml="' + esc(ml) + '">' + label + '</button></li>';
               }).join("") +
             "</ul>" +
           "</div>" +
-          '<p class="perfume-card__notes"><strong>' + t("collection.notesTop") + "</strong> " + f.notes.top +
-            " · <strong>" + t("collection.notesHeart") + "</strong> " + f.notes.heart +
-            " · <strong>" + t("collection.notesBase") + "</strong> " + f.notes.base + "</p>" +
+          '<p class="perfume-card__notes"><strong>' + t("collection.notesTop") + "</strong> " + esc(f.notes.top) +
+            " · <strong>" + t("collection.notesHeart") + "</strong> " + esc(f.notes.heart) +
+            " · <strong>" + t("collection.notesBase") + "</strong> " + esc(f.notes.base) + "</p>" +
           '<p class="finder-match">' + matchText + "</p>" +
         "</article>"
       );
@@ -1570,7 +1590,7 @@
       var html =
         '<p class="finder-result-lead">' + t("finder.resultLead") + "</p>" +
         '<div class="finder-result-grid">' +
-        top3.map(function (entry, i) { return cardMarkup(entry, i, i === 0); }).join("") +
+        top3.map(function (entry, i) { return cardMarkup(entry, i === 0); }).join("") +
         "</div>";
 
       finderResult.innerHTML = html;
@@ -1656,6 +1676,7 @@
 
   function renderBuyPanel(perfume, ml) {
     if (!buyPanel) return;
+    const esc = window.UPCart.escapeHTML;
     var url = productUrl(perfume);
 
     buyPanel.innerHTML =
@@ -1663,17 +1684,17 @@
         '<div class="buy-product">' +
           '<a class="perfume-card__imglink buy-product__imglink" href="' + url + '">' +
             '<div class="perfume-card__image">' +
-              '<img src="images/' + perfume.id + '.jpg" alt="' + t("bottleAlt") + perfume.house + " " + perfume.name + '" loading="lazy">' +
+              '<img src="images/' + esc(perfume.id) + '.jpg" alt="' + t("bottleAlt") + esc(perfume.house) + " " + esc(perfume.name) + '" loading="lazy">' +
               '<div class="image-placeholder">' +
                 '<svg class="placeholder-icon" viewBox="0 0 48 64" fill="none" aria-hidden="true"><path d="M18 8H30V16C30 16 38 21 38 31V56C38 59 35.5 61 33 61H15C12.5 61 10 59 10 56V31C10 21 18 16 18 16V8Z" stroke="currentColor" stroke-width="1.4"/><path d="M15 4H33V8H15V4Z" stroke="currentColor" stroke-width="1.4"/></svg>' +
                 "<p>" + t("collection.imgPlaceholder") + "</p>" +
-                "<code>images/" + perfume.id + ".jpg</code>" +
+                "<code>images/" + esc(perfume.id) + ".jpg</code>" +
               "</div>" +
             "</div>" +
           "</a>" +
           "<div>" +
-            '<p class="perfume-card__house">' + perfume.house + "</p>" +
-            '<h3 class="buy-product__name"><a class="perfume-card__namelink" href="' + url + '">' + perfume.name + ' <span class="badge">' + perfume.badge + "</span></a></h3>" +
+            '<p class="perfume-card__house">' + esc(perfume.house) + "</p>" +
+            '<h3 class="buy-product__name"><a class="perfume-card__namelink" href="' + url + '">' + esc(perfume.name) + ' <span class="badge">' + esc(perfume.badge) + "</span></a></h3>" +
           "</div>" +
         "</div>" +
 
@@ -1682,7 +1703,7 @@
           '<div class="buy-formats" role="radiogroup" aria-label="' + t("buy.formatAriaLabel") + '" id="buyFormats">' +
             buildBuyFormats(perfume, ml) +
           "</div>" +
-          '<p class="buy-summary" id="buySummary">' + t("buy.summaryPrefix") + "<strong>" + perfume.name + " — " + ml + " ml — " + formatCLP(perfume.prices[ml]) + "</strong></p>" +
+          '<p class="buy-summary" id="buySummary">' + t("buy.summaryPrefix") + "<strong>" + esc(perfume.name) + " — " + ml + " ml — " + formatCLP(perfume.prices[ml]) + "</strong></p>" +
           '<div class="buy-actions">' +
             '<a class="cart-btn cart-btn--primary" id="buyNowLink" href="' + buyOrderUrl(perfume, ml) + '">' + t("buy.buyNow") + "</a>" +
             '<button type="button" class="cart-btn cart-btn--ghost" id="buyAddBtn">' + t("buy.addToCart") + "</button>" +
@@ -1710,7 +1731,7 @@
         chip.setAttribute("aria-checked", "true");
 
         if (summary) {
-          summary.innerHTML = t("buy.summaryPrefix") + "<strong>" + perfume.name + " — " + currentMl + " ml — " + formatCLP(perfume.prices[currentMl]) + "</strong>";
+          summary.innerHTML = t("buy.summaryPrefix") + "<strong>" + esc(perfume.name) + " — " + currentMl + " ml — " + formatCLP(perfume.prices[currentMl]) + "</strong>";
         }
         if (buyNowLink) buyNowLink.href = buyOrderUrl(perfume, currentMl);
       });
@@ -1886,12 +1907,7 @@
 
       if (familyEl) familyEl.textContent = f.family;
       if (descEl) descEl.textContent = f.desc;
-      if (notesEl) {
-        notesEl.innerHTML =
-          "<strong>" + t("collection.notesTop") + "</strong> " + f.notes.top +
-          " · <strong>" + t("collection.notesHeart") + "</strong> " + f.notes.heart +
-          " · <strong>" + t("collection.notesBase") + "</strong> " + f.notes.base;
-      }
+      if (notesEl) renderNotes(notesEl, f.notes);
       if (imgEl) imgEl.setAttribute("alt", t("bottleAlt") + perfume.house + " " + perfume.name);
     });
 

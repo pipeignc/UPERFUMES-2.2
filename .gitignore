@@ -1,6 +1,15 @@
-*.inventory.sqlite
-*.inventory.sqlite-journal
+# Bases locales y archivos auxiliares de SQLite
+*.sqlite
+*.sqlite-*
+*.sqlite.*
+*.sqlite3
+*.sqlite3-*
+*.sqlite3.*
+*.db
+*.db-*
+*.db.*
 
+# Configuración privada del servidor
 .env
-
-*.users.sqlite*
+.env.*
+!.env.example

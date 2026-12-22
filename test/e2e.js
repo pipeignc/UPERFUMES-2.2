@@ -22,9 +22,18 @@ process.env.TRANSBANK_ENVIRONMENT = "integration";
 const app = require(path.join(ROOT, "src/app"));
 const webpay = require(path.join(ROOT, "src/services/webpay"));
 const db = require(path.join(ROOT, "src/db"));
-const { JSDOM, VirtualConsole, requestInterceptor } = require("jsdom");
+const { JSDOM, VirtualConsole, requestInterceptor, CookieJar } = require("jsdom");
 
 const BASE = "http://localhost:3111";
+// Conserva las cookies HttpOnly y el ámbito de ruta entre el pago y su retorno.
+const cookies = new CookieJar();
+async function clientFetch(path, options = {}) {
+  const url = new URL(path, BASE).href;
+  const cookie = cookies.getCookieStringSync(url);
+  const response = await fetch(url, { ...options, headers: { ...options.headers, cookie } });
+  for (const value of response.headers.getSetCookie()) cookies.setCookieSync(value, url);
+  return response;
+}
 let pass = 0, fail = 0;
 function ok(cond, label) { if (cond) { pass++; console.log("  PASS ", label); } else { fail++; console.log("  FAIL ", label); } }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -48,7 +57,7 @@ async function loadPage(pathAndQuery, { storage = {} } = {}) {
       window.matchMedia = () => ({ matches: false, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} });
       window.Element.prototype.scrollIntoView = function () {};
       window.HTMLElement.prototype.focus = window.HTMLElement.prototype.focus || function () {};
-      window.fetch = (u, o) => fetch(new URL(u, BASE).href, o);
+      window.fetch = clientFetch;
       window.__submitted = null;
       window.HTMLFormElement.prototype.submit = function () {
         window.__submitted = { action: this.getAttribute("action"), token: (this.querySelector('[name="token_ws"]') || {}).value };
@@ -220,7 +229,8 @@ function submit(dom) { $(dom, "#orderForm").dispatchEvent(new dom.window.Event("
   ok(dom.window.__submitted && dom.window.__submitted.token === "TOKEN_TEST_123" && /transbank/.test(dom.window.__submitted.action), "se envía POST token_ws a la URL de Transbank");
   ok(createdArgs && createdArgs.amount === 45970, "el servidor creó la transacción por $45.970 con despacho");
   ok(dom.window.UPCart.count() === 3, "el carrito se conserva hasta que el pago vuelva aprobado");
-  const orderRow = db.prepare("SELECT * FROM orders WHERE webpay_token = 'TOKEN_TEST_123'").get();
+  const orderRow = db.prepare("SELECT * FROM orders WHERE buy_order = ?").get(createdArgs.buyOrder);
+  ok(orderRow.webpay_token !== "TOKEN_TEST_123" && orderRow.receipt_hash, "solo se conservan huellas de los tokens");
   ok(orderRow && orderRow.status === "pending_webpay" && orderRow.amount === 45970, "pedido guardado como pending_webpay, $40.970");
   ok(db.prepare("SELECT COUNT(*) c FROM order_items WHERE order_id = ?").get(orderRow.id).c === 2, "con sus 2 ítems en la base de datos");
   const pending = dom.window.localStorage.getItem("up_cart_pending_v1");
@@ -251,8 +261,8 @@ function submit(dom) { $(dom, "#orderForm").dispatchEvent(new dom.window.Event("
   dom.window.close();
 
   // rechazado conserva el carrito
-  webpay.createTransaction = async () => ({ token: "TOKEN_RECHAZO", url: "https://x" });
-  let created = await (await fetch(BASE + "/api/orders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ items: [{ perfumeId: "azzaro-most-wanted-intense", ml: 3, qty: 1 }], customerName: "Luis", customerEmail: "l@l.cl", deliveryAddress: "Calle 12345", paymentMethod: "webpay", region:"Metropolitana", quotedTotal:12490 }) })).json();
+  webpay.createTransaction = async () => ({ token: "TOKEN_RECHAZO", url: "https://webpay3gint.transbank.cl/webpayserver/initTransaction" });
+  let created = await (await clientFetch("/api/orders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ items: [{ perfumeId: "azzaro-most-wanted-intense", ml: 3, qty: 1 }], customerName: "Luis", customerEmail: "l@l.cl", deliveryAddress: "Calle 12345", paymentMethod: "webpay", region:"Metropolitana", quotedTotal:12490 }) })).json();
   webpay.commitTransaction = async () => ({ buy_order: created.buyOrder, amount: 12490, status: "FAILED", response_code: -1, card_detail: { card_number: "0568" } });
   await fetch(BASE + "/webpay/retorno?token_ws=TOKEN_RECHAZO", { redirect: "manual" });
   dom = await loadPage("/confirmacion.html?order=" + created.buyOrder, { storage: { up_cart_v1: cart, up_cart_pending_v1: created.buyOrder } });
@@ -262,14 +272,15 @@ function submit(dom) { $(dom, "#orderForm").dispatchEvent(new dom.window.Event("
   dom.window.close();
 
   // monto distinto
-  webpay.createTransaction = async () => ({ token: "TOKEN_MONTO", url: "https://x" });
-  created = await (await fetch(BASE + "/api/orders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ items: [{ perfumeId: "azzaro-most-wanted-intense", ml: 3, qty: 1 }], customerName: "Luis", customerEmail: "l@l.cl", deliveryAddress: "Calle 12345", paymentMethod: "webpay", region:"Metropolitana", quotedTotal:12490 }) })).json();
+  webpay.createTransaction = async () => ({ token: "TOKEN_MONTO", url: "https://webpay3gint.transbank.cl/webpayserver/initTransaction" });
+  created = await (await clientFetch("/api/orders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ items: [{ perfumeId: "azzaro-most-wanted-intense", ml: 3, qty: 1 }], customerName: "Luis", customerEmail: "l@l.cl", deliveryAddress: "Calle 12345", paymentMethod: "webpay", region:"Metropolitana", quotedTotal:12490 }) })).json();
   webpay.commitTransaction = async () => ({ buy_order: created.buyOrder, amount: 1, status: "AUTHORIZED", response_code: 0, authorization_code: "9", card_detail: { card_number: "1111" } });
   r = await fetch(BASE + "/webpay/retorno?token_ws=TOKEN_MONTO", { redirect: "manual" });
   ok(r.headers.get("location") === "/confirmacion.html?error=1" && db.prepare("SELECT status FROM orders WHERE buy_order = ?").get(created.buyOrder).status === "amount_mismatch", "monto cobrado distinto al del pedido -> NO se da por aprobado");
 
   // cancelado
-  created = await (await fetch(BASE + "/api/orders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ items: [{ perfumeId: "azzaro-most-wanted-intense", ml: 3, qty: 1 }], customerName: "Luis", customerEmail: "l@l.cl", deliveryAddress: "Calle 12345", paymentMethod: "webpay", region:"Metropolitana", quotedTotal:12490 }) })).json();
+  webpay.createTransaction = async () => ({ token: "TOKEN_CANCELADO", url: "https://webpay3gint.transbank.cl/webpayserver/initTransaction" });
+  created = await (await clientFetch("/api/orders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ items: [{ perfumeId: "azzaro-most-wanted-intense", ml: 3, qty: 1 }], customerName: "Luis", customerEmail: "l@l.cl", deliveryAddress: "Calle 12345", paymentMethod: "webpay", region:"Metropolitana", quotedTotal:12490 }) })).json();
   r = await fetch(BASE + "/webpay/retorno", { method: "POST", redirect: "manual", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: "TBK_TOKEN=" + encodeURIComponent(created.token) + "&TBK_ORDEN_COMPRA=" + created.buyOrder });
   ok(r.headers.get("location").includes("cancelado=1") && db.prepare("SELECT status FROM orders WHERE buy_order = ?").get(created.buyOrder).status === "cancelled", "pago cancelado -> estado 'cancelled', sin llamar a commit");
 

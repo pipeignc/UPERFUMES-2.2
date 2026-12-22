@@ -503,6 +503,7 @@
       return getLines().then(sumTotal);
     },
     rowHTML: rowHTML,
+    escapeHTML: esc,
     formatCLP: formatCLP,
     open: open,
     close: close,

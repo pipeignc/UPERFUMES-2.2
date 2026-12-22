@@ -15,7 +15,7 @@ fs.writeFileSync(process.env.COMMERCE_CONFIG_PATH,JSON.stringify(config));
 let server,base;
 before(async()=>{server=require('../src/app').listen(0,'127.0.0.1');await once(server,'listening');base='http://127.0.0.1:'+server.address().port;});
 after(async()=>{await new Promise(r=>server.close(r));require('../src/db').close();fs.rmSync(temp,{recursive:true,force:true});});
-async function post(route,body) {const response=await fetch(base+route,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});return {status:response.status,body:await response.json()};}
+async function post(route,body) {const response=await fetch(base+route,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});return {status:response.status,body:await response.json(),cookie:response.headers.get("set-cookie")?.split(";")[0]};}
 const items=[{perfumeId:'pack-frescos',ml:3,qty:1}];
 const order={items,region:'Metropolitana',quotedTotal:21776,customerName:'Cliente Test',customerEmail:'test@example.com',deliveryAddress:'Calle prueba 123',paymentMethod:'webpay'};
 test('packs y despacho se calculan en servidor; Webpay recibe el total y se guarda el desglose',async()=>{
@@ -25,10 +25,14 @@ test('packs y despacho se calculan en servidor; Webpay recibe el total y se guar
     const result=await post('/api/quote',{items,region});assert.equal(result.status,200);assert.equal(result.body.total,16776+shipping);
   }
   let charged;
-  require('../src/services/webpay').createTransaction=async args=>{charged=args.amount;return {token:'TEST_PACK',url:'https://example.com'};};
+  require('../src/services/webpay').createTransaction=async args=>{charged=args.amount;return {token:'TEST_PACK',url:'https://webpay3gint.transbank.cl/webpayserver/initTransaction'};};
   const forged=await post('/api/orders',{...order,quotedTotal:1,amount:1,shipping:0});assert.equal(forged.status,409);assert.equal(charged,undefined);
   const created=await post('/api/orders',order);assert.equal(created.status,201);assert.equal(charged,21776);
-  const saved=await (await fetch(base+'/api/orders/'+created.body.buyOrder)).json();
+  const receipt = base + '/api/orders/' + created.body.buyOrder;
+  assert.equal((await fetch(receipt)).status, 404);
+  const saved = await (await fetch(receipt, {headers:{cookie:created.cookie}})).json();
+  assert.equal(saved.order.customerEmail, undefined);
+  assert.equal(saved.order.deliveryAddress, undefined);
   assert.equal(saved.order.shippingAmount,5000);assert.equal(saved.order.subtotal,16776);assert.equal(saved.order.amount,21776);
   assert.match(saved.order.items[0].name,/Sauvage/);
   assert.equal((await post('/api/quote',{items,region:'No existe'})).status,400);
@@ -231,7 +235,7 @@ test('inventario en ml: pack y decants comparten saldo, la cancelación lo devue
   const before = await stock();
   const cart = [...items, {perfumeId:id, ml:5, qty:2}];
   const quote = await post('/api/quote', {items:cart, region:order.region});
-  require('../src/services/webpay').createTransaction = async () => ({token:'STOCK_TEST',url:'https://example.com'});
+  require('../src/services/webpay').createTransaction = async () => ({token:'STOCK_TEST',url:'https://webpay3gint.transbank.cl/webpayserver/initTransaction'});
   const purchase = await post('/api/orders', {...order,items:cart,quotedTotal:quote.body.total});
   assert.equal(purchase.status,201);
   assert.equal(await stock(),before - 13);

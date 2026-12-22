@@ -19,18 +19,21 @@ const router = express.Router();
  * Si token_ws llega junto con los TBK_*, token_ws manda.
  */
 async function handleReturn(req, res) {
-  const tokenWs = req.query.token_ws || req.body.token_ws;
+  const tokenWs = req.query.token_ws || req.body?.token_ws;
 
   if (tokenWs) {
     return handleCommit(tokenWs, res);
   }
 
-  const abortedBuyOrder = req.query.TBK_ORDEN_COMPRA || req.body.TBK_ORDEN_COMPRA;
-  if (abortedBuyOrder) {
+  const abortedBuyOrder = req.query.TBK_ORDEN_COMPRA || req.body?.TBK_ORDEN_COMPRA;
+  if (typeof abortedBuyOrder === "string") {
     const order = ordersService.getByBuyOrder(abortedBuyOrder);
-    const abortToken = req.query.TBK_TOKEN || req.body.TBK_TOKEN;
-    const sessionId = req.query.TBK_ID_SESION || req.body.TBK_ID_SESION;
-    if (!order || !(abortToken ? abortToken === order.webpay_token : sessionId === order.session_id)) {
+    const abortToken = req.query.TBK_TOKEN || req.body?.TBK_TOKEN;
+    const sessionId = req.query.TBK_ID_SESION || req.body?.TBK_ID_SESION;
+    const samePayment = abortToken
+      ? ordersService.getByWebpayToken(abortToken)?.buy_order === abortedBuyOrder
+      : sessionId === order?.session_id;
+    if (!order || order.payment_method !== "webpay" || !samePayment) {
       return res.redirect("/confirmacion.html?error=1");
     }
     if (order.status === "pending_webpay") {
@@ -48,48 +51,50 @@ async function handleCommit(token, res) {
   // Si la persona recarga esta página (o Transbank reintenta la llamada), el
   // pedido ya quedó resuelto: confirmar de nuevo daría error. Se muestra el
   // resultado que ya está guardado.
-  const alreadyResolved = ordersService.getByWebpayToken(token);
-  if (alreadyResolved && ["approved", "rejected"].includes(alreadyResolved.status)) {
-    return res.redirect(`/confirmacion.html?order=${encodeURIComponent(alreadyResolved.buy_order)}`);
+  const order = ordersService.getByWebpayToken(token);
+  if (!order || order.payment_method !== "webpay") return res.redirect("/confirmacion.html?error=1");
+  const buyOrder = order.buy_order;
+  if (order.status !== "pending_webpay") {
+    return res.redirect(`/confirmacion.html?order=${encodeURIComponent(buyOrder)}`);
   }
 
   let commitResponse;
   try {
     commitResponse = await webpayService.commitTransaction(token);
-  } catch (err) {
-    console.error("Error al confirmar transacción Webpay:", err.message);
+  } catch {
+    console.error("No se pudo confirmar el pago con Webpay.");
     return res.redirect("/confirmacion.html?error=1");
   }
 
-  const buyOrder = commitResponse.buy_order;
-  const order = ordersService.getByBuyOrder(buyOrder);
-  let approved = webpayService.isApproved(commitResponse);
-
-  // Defensa extra: el monto que Transbank cobró debe ser exactamente el del
-  // pedido guardado. Si no coincide, no se da por aprobado.
-  if (approved && order && commitResponse.amount !== order.amount) {
-    console.error(
-      `Monto distinto en ${buyOrder}: pedido=${order.amount}, Transbank=${commitResponse.amount}`
-    );
+  if (commitResponse?.buy_order !== buyOrder ||
+      (commitResponse.session_id != null && commitResponse.session_id !== order.session_id)) {
+    console.error("La confirmación de Webpay no corresponde a la transacción.");
+    return res.redirect("/confirmacion.html?error=1");
+  }
+  const approved = webpayService.isApproved(commitResponse);
+  if (approved && commitResponse.amount !== order.amount) {
+    console.error("Webpay devolvió un monto diferente al pedido.");
     ordersService.setStatus(buyOrder, "amount_mismatch");
     return res.redirect("/confirmacion.html?error=1");
   }
 
-  const cardDetail = commitResponse.card_detail || {};
+  const last4 = String(commitResponse.card_detail?.card_number || "").slice(-4);
 
   ordersService.setWebpayResult(buyOrder, {
     status: approved ? "approved" : "rejected",
     authorizationCode: commitResponse.authorization_code,
     responseCode: commitResponse.response_code,
-    cardLast4: cardDetail.card_number,
-    transactionDate: commitResponse.transaction_date,
-    rawResponse: commitResponse
+    cardLast4: /^\d{4}$/.test(last4) ? last4 : null,
+    transactionDate: commitResponse.transaction_date
   });
 
   return res.redirect(`/confirmacion.html?order=${encodeURIComponent(buyOrder)}`);
 }
 
-router.get("/retorno", handleReturn);
-router.post("/retorno", handleReturn);
+router.route("/retorno").get(onReturn).post(onReturn);
+
+function onReturn(req, res, next) {
+  handleReturn(req, res).catch(next);
+}
 
 module.exports = router;

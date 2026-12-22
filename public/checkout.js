@@ -97,9 +97,11 @@
     region.addEventListener('change',refreshQuote);
     if(window.UPCart) window.UPCart.onChange(refreshQuote);
     let checkoutAccount = null;
+    let csrfToken = "";
     async function loadJSON(url) {
       const response = await fetch(url);
       if (!response.ok) throw new Error();
+      if (url === "/api/account/checkout") csrfToken = response.headers.get("X-CSRF-Token");
       return response.json();
     }
     Promise.all([loadJSON('/api/shipping'), loadJSON('/api/account/checkout')]).then(([data, account]) => {
@@ -229,7 +231,7 @@
 
       fetch("/api/orders", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...(csrfToken ? {"X-CSRF-Token": csrfToken} : {}) },
         body: JSON.stringify(payload)
       })
         .then(function (response) {

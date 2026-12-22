@@ -9,7 +9,18 @@ if (!Number.isSafeInteger(threshold) || threshold < 1) {
   throw new Error('LOW_STOCK_THRESHOLD_ML debe ser un entero positivo.');
 }
 
+const { securityHeaders, noStore } = require('../middleware/security');
+const rateLimit = require('express-rate-limit');
+router.use(securityHeaders({ admin: true }), noStore);
+router.use(rateLimit({
+  windowMs: 15 * 60 * 1000, limit: 20, skipSuccessfulRequests: true,
+  standardHeaders: true, legacyHeaders: false,
+  requestWasSuccessful: (req, res) => res.statusCode !== 401
+}));
 router.use(require('../middleware/adminAuth'));
+for (const asset of ['admin-stock.js', 'admin-stock.css']) {
+  router.get('/' + asset, (req, res) => res.sendFile(path.join(__dirname, '../views', asset)));
+}
 router.get('/admin-stock', (req, res) => {
   res.sendFile(path.join(__dirname, '../views/admin-stock.html'));
 });
@@ -34,4 +45,5 @@ router.post('/api/admin-stock', express.json({ limit: '2kb' }), (req, res) => {
   res.json({ stockMl: inventory.availableMl(id) });
 });
 
+router.use(require('../middleware/errorHandler'));
 module.exports = router;

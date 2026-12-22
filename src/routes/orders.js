@@ -6,7 +6,8 @@ const webpayService = require("../services/webpay");
 const { generateBuyOrder, generateSessionId } = require("../utils/ids");
 
 const router = express.Router();
-const { readSession } = require("../services/session");
+const { readSession, checkCsrf, newReceipt, setReceipt, receiptHash } = require("../services/session");
+const { webpayOrigins } = require("../middleware/security");
 const shop = require('../services/shop');
 const { CATALOG } = require('../data/catalog');
 
@@ -32,12 +33,19 @@ router.get("/catalog", (req, res) => {
 });
 
 router.get('/shipping', (req, res) => res.json({ regions: shop.settings().shippingRegions }));
-router.post('/quote', (req, res) => {
+function quoteError(error, res, next) {
+  if (error instanceof shop.QuoteError || error.code === "INSUFFICIENT_STOCK") {
+    return res.status(400).json({ ok: false, errors: [error.message] });
+  }
+  next(error);
+}
+
+router.post('/quote', (req, res, next) => {
   try { res.json({ok:true, ...shop.quote(req.body.items, req.body.region, getProduct)}); }
-  catch (error) { res.status(400).json({ok:false, errors:[error.message]}); }
+  catch (error) { quoteError(error, res, next); }
 });
 
-router.post("/orders", createOrderRules, handleValidation, async (req, res, next) => {
+router.post("/orders", checkCsrf, createOrderRules, handleValidation, async (req, res, next) => {
   try {
     const { items, customerName, customerEmail, deliveryAddress, notes, paymentMethod } = req.body;
     const accountKey = readSession(req)?.accountKey || null;
@@ -47,7 +55,7 @@ router.post("/orders", createOrderRules, handleValidation, async (req, res, next
     const amounts = new Map();
     let quotation;
     try { quotation = shop.quote(items, req.body.region, getProduct, amounts); }
-    catch (error) { return res.status(400).json({ ok:false, errors:[error.message] }); }
+    catch (error) { return quoteError(error, res, next); }
     if (req.body.quotedTotal !== quotation.total) return res.status(409).json({ ok:false, errors:['El total cambió. Revisa el resumen antes de pagar.'] });
 
     // Si llega el mismo perfume+formato en dos líneas, se suman en una sola.
@@ -62,7 +70,7 @@ router.post("/orders", createOrderRules, handleValidation, async (req, res, next
       });
     }
 
-    let amount = 0;
+    const amount = quotation.total;
     const orderItems = [];
     for (const item of merged.values()) {
       const product = getProduct(item.perfumeId);
@@ -72,7 +80,6 @@ router.post("/orders", createOrderRules, handleValidation, async (req, res, next
       if (!product || unitPrice === null || item.qty > MAX_QTY) {
         return res.status(400).json({ ok: false, errors: ["Perfume, formato o cantidad no válidos."] });
       }
-      amount += unitPrice * item.qty;
       orderItems.push({
         perfumeId: item.perfumeId,
         house: product.house,
@@ -85,8 +92,8 @@ router.post("/orders", createOrderRules, handleValidation, async (req, res, next
     }
 
     const buyOrder = generateBuyOrder();
-    amount = quotation.total;
     const sessionId = generateSessionId();
+    const receipt = accountKey ? null : newReceipt();
 
     const returnUrl = paymentMethod === "webpay"
       ? new URL("/webpay/retorno", process.env.PUBLIC_BASE_URL).toString() : null;
@@ -95,6 +102,7 @@ router.post("/orders", createOrderRules, handleValidation, async (req, res, next
         buyOrder,
         sessionId,
         accountKey,
+        receiptHash: receipt?.hash ?? null,
         amount,
         shippingAmount: quotation.shipping,
         shippingRegion: quotation.region,
@@ -109,7 +117,6 @@ router.post("/orders", createOrderRules, handleValidation, async (req, res, next
     );
 
     if (paymentMethod === "webpay") {
-      console.log("URL de retorno Webpay:", returnUrl);
       let webpayResponse;
       try {
         webpayResponse = await webpayService.createTransaction({
@@ -118,18 +125,21 @@ router.post("/orders", createOrderRules, handleValidation, async (req, res, next
           amount,
           returnUrl
         });
+        const gateway = new URL(webpayResponse.url);
+        if (gateway.protocol !== "https:" || !webpayOrigins.includes(gateway.origin) || gateway.username || gateway.password ||
+            !ordersService.validWebpayToken(webpayResponse.token)) {
+          throw new Error("Respuesta de pago no válida.");
+        }
+        webpayResponse.url = gateway.href;
       } catch (err) {
         // Transbank no respondió: el pedido no puede quedar "pendiente" para
         // siempre esperando un pago que nunca va a ocurrir.
         ordersService.setStatus(buyOrder, "failed");
-        console.error("ERROR WEBPAY:");
-        console.error("Mensaje:", err.message);
-        console.error("Código HTTP:", err.status || err.statusCode);
-        console.error("Respuesta:", err.response?.data || err.response?.body);
         throw err;
       }
 
       ordersService.setWebpayToken(buyOrder, webpayResponse.token);
+      if (receipt) setReceipt(req, res, buyOrder, receipt.token);
 
       return res.status(201).json({
         ok: true,
@@ -141,6 +151,7 @@ router.post("/orders", createOrderRules, handleValidation, async (req, res, next
       });
     }
 
+    if (receipt) setReceipt(req, res, buyOrder, receipt.token);
     return res.status(201).json({
       ok: true,
       mode: "transferencia",
@@ -155,12 +166,11 @@ router.post("/orders", createOrderRules, handleValidation, async (req, res, next
 });
 
 router.get("/orders/:buyOrder", (req, res) => {
-  const order = ordersService.getByBuyOrder(req.params.buyOrder);
-  res.set("Cache-Control", "no-store");
-  if (!order || (order.account_key && order.account_key !== readSession(req)?.accountKey)) {
+  const order = ordersService.getReceipt(req.params.buyOrder, readSession(req)?.accountKey ?? null, receiptHash(req));
+  if (!order) {
     return res.status(404).json({ ok: false, errors: ["Pedido no encontrado."] });
   }
-  return res.json({ ok: true, order: ordersService.toPublicJSON(order) });
+  return res.json({ ok: true, order });
 });
 
 module.exports = router;

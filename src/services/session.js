@@ -1,4 +1,4 @@
-const { randomBytes, createHash } = require("node:crypto");
+const { randomBytes, createHash, createHmac, timingSafeEqual } = require("node:crypto");
 const usersDb = require("../db/users");
 
 const cookieName = "up_session_v2";
@@ -8,12 +8,49 @@ const digest = token => createHash("sha256").update(token).digest("hex");
 function cookieOptions(req) {
   return {
     httpOnly: true, sameSite: "strict", path: "/api",
-    secure: req.secure || req.get("origin")?.startsWith("https://") || false
+    secure: req.secure || process.env.PUBLIC_BASE_URL?.startsWith("https://") || false
   };
 }
 
 function currentToken(req) {
   return (req.headers.cookie || "").match(/(?:^|;\s*)up_session_v2=([a-f0-9]{64})(?:;|$)/)?.[1];
+}
+
+// Valor ligado a la cookie aleatoria. Solo el frontend del mismo origen
+// recibe el comprobante CSRF y nunca obtiene el secreto de sesión.
+function csrfProof(token) {
+  return createHmac("sha256", token).update("uperfumes:csrf:v1").digest("hex");
+}
+
+function exposeCsrf(req, res, token = currentToken(req)) {
+  if (token) res.set("X-CSRF-Token", csrfProof(token));
+}
+
+function checkCsrf(req, res, next) {
+  const token = currentToken(req);
+  if (req.method !== "POST" || !token || !readSession(req)) return next();
+  const supplied = req.get("X-CSRF-Token") || "";
+  if (!/^[a-f0-9]{64}$/.test(supplied) ||
+      !timingSafeEqual(Buffer.from(supplied), Buffer.from(csrfProof(token)))) {
+    return res.status(403).json({ error: "expired", errors: ["Recarga la página para confirmar tu sesión."] });
+  }
+  next();
+}
+
+function newReceipt() {
+  const token = randomBytes(32).toString("hex");
+  return { token, hash: digest(token) };
+}
+
+function setReceipt(req, res, buyOrder, token) {
+  res.cookie("up_receipt", token, {
+    ...cookieOptions(req), path: "/api/orders/" + buyOrder, maxAge: 24 * 60 * 60 * 1000
+  });
+}
+
+function receiptHash(req) {
+  const token = (req.headers.cookie || "").match(/(?:^|;\s*)up_receipt=([a-f0-9]{64})(?:;|$)/)?.[1];
+  return token ? digest(token) : null;
 }
 
 function readSession(req) {
@@ -38,10 +75,11 @@ function startSession(db, req, userId) {
 
 function setCookie(req, res, token) {
   const options = cookieOptions(req);
+  if (token) exposeCsrf(req, res, token);
   // Las sesiones previas a Mis pedidos solo se enviaban a /api/account.
   res.clearCookie("up_session", { ...options, path: "/api/account" });
   if (token) res.cookie(cookieName, token, { ...options, maxAge: lifetime });
   else res.clearCookie(cookieName, options);
 }
 
-module.exports = { readSession, startSession, setCookie };
+module.exports = { readSession, startSession, setCookie, checkCsrf, exposeCsrf, newReceipt, setReceipt, receiptHash };

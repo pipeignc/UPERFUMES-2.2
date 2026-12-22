@@ -157,7 +157,10 @@ El carrito se **vacía solo cuando el pedido queda cerrado**: al confirmar una
 transferencia, o al volver aprobado desde Webpay. Si el pago se rechaza o se
 cancela, el carrito se conserva para reintentar.
 
-## Seguridad: qué ya está cubierto
+## Seguridad de la tienda
+
+Consulta los [controles defensivos, pruebas y precauciones de actualización](docs/SEGURIDAD.md).
+Las comprobaciones específicas se ejecutan con `npm run test:security`.
 
 - **Nunca se confía en el precio del navegador.** El carrito, la ficha y las
   páginas de pago solo *muestran* precios (los pide a `GET /api/catalog`);
@@ -168,9 +171,8 @@ cancela, el carrito se conserva para reintentar.
   líneas, correo, dirección) y los ítems repetidos se suman.
 - Encabezados de seguridad (`helmet`), límite de 30 pedidos cada 10 minutos
   por IP (`express-rate-limit`).
-- Detrás del proxy de un hosting hay que dejar `TRUST_PROXY=1` (ya viene así
-  en `.env.example`); sin eso, todos los clientes compartirían el mismo
-  límite.
+- Se confía de forma predeterminada en el proxy local. Configura `TRUST_PROXY`
+  de acuerdo con la infraestructura de tu proveedor si usas otro proxy.
 - El servidor nunca ve ni guarda el número de tarjeta: Webpay Plus es un
   formulario alojado por Transbank; acá solo llegan los últimos 4 dígitos.
 
@@ -180,7 +182,7 @@ cancela, el carrito se conserva para reintentar.
 |---|---|---|
 | GET | `/api/catalog` | Catálogo público (casa, nombre, formato y precios). |
 | POST | `/api/orders` | Crea un pedido con uno o varios ítems (`items: [{perfumeId, ml, qty}]`). Si es por Webpay, también crea la transacción en Transbank. |
-| GET | `/api/orders/:buyOrder` | Estado y datos públicos de un pedido (con sus ítems). |
+| GET | `/api/orders/:buyOrder` | Comprobante privado con sesión del titular o cookie de invitado vigente. |
 | GET / POST | `/webpay/retorno` | URL de retorno registrada ante Transbank. No se llama a mano. |
 | GET | `/health` | Monitoreo: responde `{"ok":true}`. |
 
@@ -325,6 +327,6 @@ aplican automáticamente al abrir las bases SQLite. Para trasladar la tienda,
 con la aplicación detenida respalda en conjunto la base de pedidos y los
 archivos con sufijos `.users.sqlite` e `.inventory.sqlite`. Por defecto la base de
 usuarios es `data/uperfumes.sqlite.users.sqlite`. Protege los archivos y sus
-copias de seguridad porque contienen datos personales. Las contraseñas se
+copias de seguridad porque contienen datos personales. Las contraseñas nuevas requieren de 15 a 128 caracteres y se
 guardan con scrypt y una sal individual. Las sesiones duran siete días.
 Para la URL de Tailscale, usa el origen HTTPS de la tienda en `PUBLIC_BASE_URL`.

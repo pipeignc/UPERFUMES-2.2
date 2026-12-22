@@ -1,0 +1,13 @@
+:root{color-scheme:dark;--bg:#14100d;--panel:#211a14;--text:#ede3d3;--muted:#b9aa92;--gold:#c6a15b;--red:#ff8c82;--yellow:#f1cc7a;--green:#a7d3a0}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,sans-serif}
+    main{max-width:960px;margin:48px auto;padding:0 20px}header{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:24px}
+    h1{font:500 2rem Georgia,serif;margin:0}p{color:var(--muted);margin:6px 0}.summary{border:1px solid #44382b;border-radius:12px;padding:18px;background:var(--panel);margin-bottom:20px}
+    .table-wrap{overflow:auto;border:1px solid #44382b;border-radius:12px}table{width:100%;border-collapse:collapse;background:var(--panel);min-width:540px}
+    th,td{text-align:left;padding:13px 16px;border-bottom:1px solid #3a3026}th{font-size:.82rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+    tr:last-child td{border:0}.badge{font-size:.82rem;padding:4px 9px;border-radius:99px}.agotado{color:var(--red);background:#4a211f}.bajo{color:var(--yellow);background:#40351f}.disponible{color:var(--green);background:#203622}
+    #restock{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+    #restock label{display:grid;gap:4px;min-width:0}
+    #restock :is(select,input,button){font:inherit;padding:8px;border:1px solid #534636;border-radius:6px;max-width:100%}
+    #restock input{width:8ch}
+    #restock button{background:var(--gold);color:var(--bg);cursor:pointer}
+    @media(max-width:600px){main{margin:26px auto}header{display:block}h1{font-size:1.6rem}.summary{padding:14px}}

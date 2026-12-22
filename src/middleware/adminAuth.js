@@ -14,7 +14,6 @@ module.exports = function adminAuth(req, res, next) {
     return res.status(503).send('Panel de administración no configurado.');
   }
 
-  res.set('Cache-Control', 'no-store');
   const header = req.get('authorization') || '';
   const match = header.match(/^Basic\s+(.+)$/i);
   if (match) {
@@ -23,7 +22,9 @@ module.exports = function adminAuth(req, res, next) {
     const separator = credentials.indexOf(':');
     const suppliedUser = separator < 0 ? '' : credentials.slice(0, separator);
     const suppliedPassword = separator < 0 ? '' : credentials.slice(separator + 1);
-    if (equalSecret(suppliedUser, username) && equalSecret(suppliedPassword, password)) return next();
+    const validUser = equalSecret(suppliedUser, username);
+    const validPassword = equalSecret(suppliedPassword, password);
+    if (validUser && validPassword) return next();
   }
 
   res.set('WWW-Authenticate', 'Basic realm="UPerfumes inventario", charset="UTF-8"');

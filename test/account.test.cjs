@@ -12,7 +12,7 @@ process.env.DATABASE_PATH = path.join(temp, "orders.sqlite");
 process.env.PUBLIC_BASE_URL = "http://localhost";
 const credentials = { email: "prueba@example.com", password: "prueba-privada" };
 const registration = {
-  ...credentials, fullName: "Andrea Pérez", rut: "12.345.678-5",
+  ...credentials, password: "frase privada de prueba", fullName: "Andrea Pérez", rut: "12.345.678-5",
   address: "Los Aromos 123", commune: "Renca", region: "Metropolitana"
 };
 let server, base;
@@ -37,7 +37,9 @@ after(async () => {
   fs.rmSync(temp, { recursive: true, force: true });
 });
 
+const proofs = new Map();
 async function api(route, cookie = "", body, status = 200, headers = {}) {
+  if (body && proofs.has(cookie)) headers = { "X-CSRF-Token": proofs.get(cookie), ...headers };
   const response = await fetch(base + route, {
     method: body ? "POST" : "GET",
     headers: { cookie, "Content-Type": "application/json", ...headers },
@@ -46,7 +48,9 @@ async function api(route, cookie = "", body, status = 200, headers = {}) {
   const data = response.status === 204 ? {} : await response.json();
   assert.equal(response.status, status, route + " " + (data.error || ""));
   const session = response.headers.getSetCookie().find(value => value.startsWith("up_session_v2="));
-  return { ...data, cookie: session?.split(";")[0] };
+  const nextCookie = session?.split(";")[0];
+  if (response.headers.has("X-CSRF-Token")) proofs.set(nextCookie || cookie, response.headers.get("X-CSRF-Token"));
+  return { ...data, cookie: nextCookie };
 }
 
 test("las cuentas anteriores conservan sus credenciales y pueden completar el perfil", async () => {
@@ -62,13 +66,14 @@ test("las cuentas anteriores conservan sus credenciales y pueden completar el pe
 });
 
 test("registro, datos necesarios para comprar y aislamiento de los pedidos", async () => {
-  for (const invalid of [{rut:"12.345.678-6"}, {fullName:"Andrea"}, {region:"No existe"}, {address:""}]) {
+  for (const invalid of [{password: "frase corta"}, {rut:"12.345.678-6"}, {fullName:"Andrea"}, {region:"No existe"}, {address:""}]) {
     await api("account/register", "", { ...registration, ...invalid }, 400);
   }
   const { cookie, user } = await api("account/register", "", registration, 201);
   assert.ok(cookie);
   assert.equal(user.password_hash, undefined);
   assert.equal((await api("account/checkout", cookie)).details, undefined);
+  await api("account/privacy", cookie, { autofill: true }, 403, { "X-CSRF-Token": "" });
   await api("account/privacy", cookie, { autofill: true });
   const { details } = await api("account/checkout", cookie);
   assert.equal(details.rut, undefined);
@@ -84,6 +89,7 @@ test("registro, datos necesarios para comprar y aislamiento de los pedidos", asy
     customerEmail: user.email, customerName: user.fullName, deliveryAddress: user.address
   };
   const other = await api("account/register", "", { ...registration, email: "otra@example.com" }, 201);
+  await api("orders", cookie, order, 403, { "X-CSRF-Token": "" });
   await api("orders", other.cookie, { ...order, checkoutAccount: user.accountKey }, 409);
   await api("orders", "", { ...order, accountKey: user.accountKey }, 201);
   const { buyOrder } = await api("orders", cookie, { ...order, checkoutAccount: user.accountKey }, 201);
@@ -108,12 +114,14 @@ test("cerrar otras sesiones y cambiar la contraseña revoca las cookies correspo
   assert.equal((await api("account/session", other.cookie)).user, null);
   const third = await api("account/login", "", customer);
   const newPassword = "otra-contraseña";
+  await api("account/password", cookie, { currentPassword: customer.password, newPassword: "frase corta" }, 400);
   await api("account/password", cookie, { currentPassword: "incorrecta", newPassword }, 403);
   const rotated = await api("account/password", cookie, { currentPassword: customer.password, newPassword }, 204);
   assert.equal((await api("account/session", cookie)).user, null);
   assert.equal((await api("account/session", third.cookie)).user, null);
   assert.equal((await api("account/session", rotated.cookie)).user.email, customer.email);
   await api("account/login", "", customer, 401);
+  assert.notEqual(proofs.get(rotated.cookie), proofs.get(cookie));
   await api("account/logout", rotated.cookie, {}, 204);
   assert.equal((await api("account/session", rotated.cookie)).user, null);
 });

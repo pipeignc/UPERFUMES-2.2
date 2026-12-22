@@ -283,6 +283,8 @@ h2{
   animation: reveal-in .6s var(--ease) forwards;
   animation-delay: calc(var(--i, 0) * .12s);
 }
+.finder-card:nth-child(2){ --i: 1; }
+.finder-card:nth-child(3){ --i: 2; }
 .finder-card.is-top{ padding-top: 2.1rem; }
 .finder-card__tag{
   font-size: .68rem;

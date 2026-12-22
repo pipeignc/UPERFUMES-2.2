@@ -9,6 +9,7 @@
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "test": "node test/e2e.js",
+    "test:security": "node --test test/security.test.cjs",
     "test:commerce": "node --test test/commerce.test.cjs test/account.test.cjs",
     "python:train": ".venv/bin/python -m python_service.imperative --csv python_service/data/DATASET_PROTOTIPO.csv",
     "python:dev": ".venv/bin/python -m uvicorn python_service.app:app --host 127.0.0.1 --port 8000",

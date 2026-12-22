@@ -84,8 +84,7 @@
     el("productStock").hidden = !Number.isInteger(product.stockMl);
     el("productStock").textContent = (stockLabels[site().getLang()] || stockLabels.es) + ": " + product.stockMl + " ml";
     el("productHouse").textContent = product.house;
-    el("productTitle").innerHTML =
-      product.name + (product.badge ? ' <span class="badge">' + product.badge + "</span>" : "");
+    site().renderName(el("productTitle"), product);
     document.title = product.house + " " + product.name + " — UPerfumes";
     if (img) img.setAttribute("alt", tr("bottleAlt", "Frasco de ") + product.house + " " + product.name);
 
@@ -95,10 +94,7 @@
       var f = s.pf(meta);
       el("productFamily").textContent = f.family;
       el("productDesc").textContent = f.desc;
-      el("productNotes").innerHTML =
-        "<strong>" + tr("collection.notesTop") + "</strong> " + f.notes.top +
-        " · <strong>" + tr("collection.notesHeart") + "</strong> " + f.notes.heart +
-        " · <strong>" + tr("collection.notesBase") + "</strong> " + f.notes.base;
+      s.renderNotes(el("productNotes"), f.notes);
     }
   }
 
